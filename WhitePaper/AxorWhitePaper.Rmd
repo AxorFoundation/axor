@@ -12,7 +12,7 @@ header-includes: |
   </style>
 ---
 
-Copyright (c) 2016-21, Axor Foundation. All Rights Reserved.
+Copyright (c) 2016–2026, Axor Foundation. All Rights Reserved.
 
 ## Objective
 
