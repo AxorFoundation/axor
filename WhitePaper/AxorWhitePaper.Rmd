@@ -22,7 +22,7 @@ Axor starts with a bargain. Maya takes one side of the bond’s return and Ben t
 
 Why let a community choose what a coin follows? Consider a renter saving to buy a home. As local prices rise, the renter’s savings buy less house. A contract that gains when a published city house-price index rises could cover part of that shortfall. A homeowner could take the other side to protect against a fall without selling their home. An *index* is a number that summarizes a group of prices. No house has to be for sale; the index itself cannot be bought. But the contract tracks that index, not the price of one particular house. For a unique property with no sale, benchmark or checkable valuation rule, there is no agreed number to use.
 
-A community can name a price, publish the terms and invite people to take the two sides. Everyone can check the transfers against those terms. This is what *trustless settlement* means here: neither trader nor sponsor can choose the winner afterward. The outside facts still need evidence. If Maya sells her contract before payday, who gets the interest? If the company pays only half, who gets the rest of the money set aside? To answer those questions, start with a trade that has just two deposits and one price.
+Communities can use the same software and settlement rules to build a family of coins. Each community can name the price its coin follows, publish the terms and invite people to take the two sides, without waiting for a central issuer to choose that market. Everyone can check the transfers against those terms. This is what *trustless settlement* means here: neither trader nor sponsor can choose the winner afterward. The outside facts still need evidence. If Maya sells her contract before payday, who gets the interest? If the company pays only half, who gets the rest of the money set aside? To answer those questions, start with a trade that has just two deposits and one price.
 
 ### What exactly are Maya and Ben trading? {#objective}
 
@@ -36,7 +36,7 @@ Start with the simplest, or *naive*, contract (NC). Maya and Ben each deposit 10
 
 ### What breaks if the price jumps or the deadline passes? {#problems-with-the-naive-contract-nc}
 
-Try a 150% rise instead. Maya’s 100 would have to become 250 to follow the full move. Even if Ben gives her his entire deposit, she can receive only 200. No way of counting the money can produce the missing 50. That is why the size of the two deposits matters.
+Try a 150% rise instead. Maya’s 100 would have to become 250 to follow the full move. Even if Ben gives her his entire deposit, she can receive only 200. No way of counting the money can produce the missing 50. The naive contract promises the full price change but gives no rule for dividing the deposits when that promise is too large. The long-term design below supplies that rule. That is why the size of the two deposits matters.
 
 Even if the price moves only a little, the contract expires. To keep tracking for years, Maya or her app has to collect the funds and enter a new trade after each deadline. Forget once and she misses the next move. Can the software do that job while still showing who has actually agreed to pay?
 
@@ -46,7 +46,7 @@ The long-term contract (LTC) has no single end date. Many people can offer to ta
 
 ### Close yesterday’s match before opening today’s {#rebalancing-the-ltc}
 
-First pay for the price change on the quantity actually matched. Then use the new price to match again. In the equal-margin version, one unit of long collateral needs one unit of short collateral. An automatic *roll* means submitting the next offer for the holder. If nobody takes the other side, the unused money goes back to its owner’s offers and stops tracking. If the new price is zero, close the interval: the next trade cannot calculate a percentage return from a starting price of zero.
+First pay for the price change on the quantity actually matched. Then use that finalized price to match again. A price is *finalized* when the contract’s checks are complete, not when somebody first reports it. In the equal-margin version, one unit of long collateral needs one unit of short collateral. An automatic *roll* means submitting the next offer for the holder. If only part of the offer finds a partner, only that part keeps tracking. Any unmatched money goes back to its owner’s offers; if nobody takes the other side, the whole balance waits. If the new price is zero, close the interval: the next trade cannot calculate a percentage return from a starting price of zero.
 
 ### Four places to keep the money {#offer-buckets}
 
@@ -134,7 +134,7 @@ Before accepting a new trade, check what happens if problems coincide: the excha
 
 Why would Ben agree to take the opposite side? He can name a rate for carrying the risk. Maya can name the most she will pay. A *bid* is the long’s offer; an *ask* is the short’s requested rate. Negative rates mean the payment goes the other way.
 
-Each long offers a maximum signed rate and each short a minimum. Match the highest long bid against the lowest short ask while the bid is at least the ask; equality is eligible. At the same rate, the offer recorded first goes first. If there is only enough money to match half of the last offer, match that half and leave the rest waiting. All offers matched in that group (the *batch*) get the same rate, called the *clearing rate*: the highest short ask the group accepted. For example, if Maya bids up to 4% and Ben asks for at least 3%, their orders can match. If his is the highest accepted ask in the batch, all its matches use 3%.
+Each long offers a maximum signed rate and each short a minimum. Match the highest long bid against the lowest short ask while the bid is at least the ask; equality is eligible. At the same rate, the contract uses the order in its finalized record of submissions, not the time an offer first appeared on somebody’s screen. If there is only enough money to match half of the last offer, match that half and leave the rest waiting. All offers matched in that group (the *batch*) get the same rate, called the *clearing rate*: the highest short ask the group accepted. For example, if Maya bids up to 4% and Ben asks for at least 3%, their orders can match. If his is the highest accepted ask in the batch, all its matches use 3%.
 
 One basis point is 0.01 percentage point. On a one-basis-point grid from −100% through +100% inclusive there are 20,001 possible rates.
 
@@ -268,7 +268,7 @@ The watcher faces a different calculation. The chance of winning times the *net 
 
 **How much money should depend on one report?** A single wrong report could change several positions at once. Count the exposure of all markets that share a feed, issuer, payment event or dispute authority. Include cash still held and the price changes the same report could cause, not just one coupon. A reporter might also profit elsewhere, take a bribe or control several nominally independent nodes or data vendors. Someone with power to change the rules could override them, or a delayed transaction could keep an honest objection off the chain until the deadline passes. Neither outside profits nor the chance of a successful challenge can be read off the ledger.
 
-Before accepting deposits, rehearse a false assertion and a feed outage with independent watchers. Measure how long it takes them to notice and get a challenge recorded. Identify who can change each service and set a conservative limit on the money exposed. If the records are inaccessible, no credible watcher is funded, or the loss cannot be bounded, do not open that market. Several paid reporters reduce dependence on one operator; their agreement cannot make an outside fact true.
+For example, a sponsor can test the proposed challenge window before accepting deposits: rehearse a false assertion and a feed outage with independent watchers, and measure how long it takes them to notice and get a challenge recorded. Identify who can change each service and set a conservative limit on the money exposed. If the records are inaccessible, no credible watcher is funded, or the loss cannot be bounded, do not open that market. Several paid reporters reduce dependence on one operator; their agreement cannot make an outside fact true.
 
 #### From observation to settlement {#from-observation-to-settlement}
 
@@ -298,7 +298,7 @@ The settlement equations answer “How much can the deposits pay?” The [oracle
 
 ## What Maya can check at the end {#conclusion}
 
-Maya can sell her matched position after the coupon separates, then come back on payday. She does not need the buyer’s permission or a new promise from Ben. The record shows who held the right at the cutoff, how much collateral was set aside, what the paying agent confirmed, and how much she can withdraw. If only half was paid, the other half of the scheduled coupon does not become hers. If nobody takes the other side of her next trade, her money stops following the price. Those are outcomes she can understand before putting money down.
+Maya can sell her matched position after the coupon separates, then come back on payday. She does not need the buyer’s permission or a new promise from Ben. The record shows who held the right at the cutoff, how much collateral was set aside, what the paying agent confirmed, and how much she can withdraw. If the result is final and confirms that only half was paid, Maya can withdraw that half and the unused reserve goes back to the short who funded it. If payment is merely late, the reserve stays put. If nobody takes the other side of her next trade, her money stops following the price. Those are outcomes she can understand before putting money down.
 
 The same bargain can track a city housing index without requiring anyone to buy, borrow or sell a house. The freedom to choose a reference comes from separating owning an asset from exchanging its return. What makes the bargain worth taking is knowing who funds it, what can be verified and where the protection ends.
 
