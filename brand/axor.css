@@ -1,0 +1,99 @@
+/* Shared editorial tokens. The spectrum is an ornament, not logo artwork. */
+:root {
+  --paper: #FFFFFF;
+  --ink: #18232D;
+  --link: #155879;
+  --canvas: #F4F7F6;
+  --muted: #465963;
+  --rule: #C9D3D3;
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --gold: #F0E04A;
+  --crimson: #FA0A37;
+  --green: #75C04E;
+  --azure: #33A7DC;
+  --spectrum: linear-gradient(90deg, var(--gold), var(--crimson), var(--green), var(--azure));
+}
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Everything below is local to the reference manual. */
+.ax-manual { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.6 var(--sans); }
+.ax-manual :where(h1,h2,h3,p,figure,ul) { margin: 0; }
+.ax-manual p { max-width: 66ch; }
+.ax-manual .sheet { width: min(72rem, 90%); margin-inline: auto; }
+.ax-manual a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: .07em; }
+.ax-manual a:hover { text-decoration-thickness: .14em; }
+.ax-manual :focus-visible { outline: 3px solid var(--link); outline-offset: 4px; }
+.ax-manual .skip { position: absolute; inset: .7rem auto auto .7rem; z-index: 1; padding: .6rem 1rem; background: var(--paper); transform: translateY(-200%); }
+.ax-manual .skip:focus { transform: none; }
+.ax-manual .mast, .ax-manual footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.2rem; font-size: .875rem; color: var(--muted); }
+.ax-manual .mast { border-bottom: 1px solid var(--ink); }
+.ax-manual .mast span, .ax-manual .label, .ax-manual .number { font-size: .75rem; font-weight: 650; line-height: 1.5; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); }
+.ax-manual .cover { display: grid; grid-template-columns: 2fr 1fr; align-items: end; gap: 2rem; padding-block: clamp(2rem,5vw,4.5rem); }
+.ax-manual h1, .ax-manual h2, .ax-manual .display-sample, .ax-manual .example h3 { font-family: var(--serif); font-weight: 400; line-height: 1.08; }
+.ax-manual h1 { font-size: clamp(3rem,5.7vw,5.5rem); letter-spacing: -.05em; margin-top: .65rem; }
+.ax-manual .intro { font: 1.25rem/1.45 var(--serif); max-width: 30ch; }
+.ax-manual .contents { display: flex; gap: .5rem 2.4rem; flex-wrap: wrap; padding: .45rem 0; border-block: 1px solid var(--rule); }
+.ax-manual .contents a { padding: .45rem .25rem .45rem 0; font: .875rem/1.5 var(--sans); }
+.ax-manual .contents span { margin-left: .25rem; font-weight: 600; }
+.ax-manual section { padding-block: clamp(2.25rem,4vw,3.5rem); border-bottom: 1px solid var(--rule); }
+.ax-manual .chapter { display: flex; gap: 1rem; align-items: baseline; margin-bottom: 1.5rem; }
+.ax-manual .number { border-top: 2px solid var(--ink); padding-top: .3rem; }
+.ax-manual h2 { font-size: clamp(2.1rem,4vw,3.3rem); letter-spacing: -.035em; }
+.ax-manual .chapter p { margin-top: .55rem; color: var(--muted); }
+.ax-manual h3 { font-size: 1.05rem; line-height: 1.4; margin-bottom: .5rem; }
+.ax-manual .plates { display: grid; grid-template-columns: 2fr 1fr; border: 1px solid var(--rule); }
+.ax-manual .plates figure + figure { border-inline-start: 1px solid var(--rule); }
+.ax-manual .plate { display: grid; place-items: center; min-height: clamp(11rem,19vw,16rem); }
+.ax-manual .plate img { display: block; height: auto; }
+.ax-manual .wordmark { width: min(70%,25rem); }
+.ax-manual .icon { width: 5rem; }
+.ax-manual figcaption { border-top: 1px solid var(--rule); background: var(--canvas); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; padding: .8rem 1rem; font-size: .8125rem; color: var(--muted); }
+.ax-manual figcaption b { color: var(--ink); }
+.ax-manual .notes, .ax-manual .typeproof { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem clamp(1.5rem,5vw,5rem); margin-top: 1.75rem; }
+.ax-manual .footnote, .ax-manual .caption { font-size: .875rem; color: var(--muted); margin-top: 1.15rem; }
+.ax-manual .swatches { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(6,1fr); gap: .75rem; }
+.ax-manual .swatches li::before { display: block; content: ''; height: 4.5rem; background: var(--chip); border: 1px solid var(--rule); margin-bottom: .5rem; }
+.ax-manual .swatches b, .ax-manual .swatches code { display: block; }
+.ax-manual code { font-size: .9em; overflow-wrap: anywhere; }
+.ax-manual .color-note { margin-top: 1.75rem; }
+.ax-manual .ribbon { width: 8rem; height: .3rem; margin-bottom: .8rem; background: var(--spectrum); }
+.ax-manual .typeproof, .ax-manual .example { background: var(--canvas); padding: clamp(1.25rem,3vw,2.5rem); }
+.ax-manual .typeproof .label, .ax-manual .example .label { margin-bottom: .8rem; }
+.ax-manual .display-sample { font-size: clamp(2.25rem,4vw,3.75rem); letter-spacing: -.035em; }
+.ax-manual .example h3 { font-size: 2rem; }
+.ax-manual .notes ul { padding-inline-start: 1.2rem; }
+.ax-manual .notes li + li { margin-top: .5rem; }
+.ax-manual .voice { margin-top: 1.75rem; padding-inline-start: 1.25rem; border-inline-start: 2px solid var(--ink); }
+@media screen and (max-width: 48rem) {
+  .ax-manual .cover { grid-template-columns: 1fr; gap: 1rem; }
+  .ax-manual .intro { max-width: 43ch; }
+  .ax-manual .swatches { grid-template-columns: repeat(3, 1fr); }
+}
+@media screen and (max-width: 34rem) {
+  .ax-manual .contents { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+  .ax-manual .plates, .ax-manual .notes, .ax-manual .typeproof { grid-template-columns: 1fr; }
+  .ax-manual .plates figure + figure { border-inline-start: 0; border-top: 1px solid var(--rule); }
+  .ax-manual .plates figure + figure .plate { min-height: 8rem; }
+  .ax-manual .icon { width: 3.5rem; }
+  .ax-manual .chapter { gap: .75rem; }
+}
+@media print {
+  .ax-manual { font-size: 10.5pt; line-height: 1.45; }
+  .ax-manual .sheet { width: auto; margin: 0; }
+  .ax-manual .contents, .ax-manual .skip, .ax-manual footer a { display: none; }
+  .ax-manual .mast, .ax-manual footer { padding-block: .5rem; }
+  .ax-manual .cover { display: block; padding-block: 1.5rem; }
+  .ax-manual h1 { font-size: 34pt; }
+  .ax-manual .intro { max-width: none; font-size: 13pt; margin-top: .6rem; }
+  .ax-manual section { padding: 1rem 0; }
+  .ax-manual #color, .ax-manual #application { break-before: page; }
+  .ax-manual h2 { font-size: 23pt; }
+  .ax-manual .chapter { margin-bottom: 1rem; break-after: avoid; }
+  .ax-manual .plate { min-height: 8.5rem; }
+  .ax-manual .wordmark { width: 13rem; }
+  .ax-manual .icon { width: 3rem; }
+  .ax-manual .plates, .ax-manual .swatches, .ax-manual .typeproof, .ax-manual .example { break-inside: avoid; }
+  .ax-manual .swatches, .ax-manual .ribbon { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .ax-manual .notes, .ax-manual .typeproof { gap: 1.5rem; }
+}
