@@ -1,0 +1,108 @@
+/* Pandoc's title, index and paper remain in their native reading order. */
+html { background: var(--canvas, #f5f5f2); }
+body {
+  box-sizing: border-box;
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 5vw, 4.5rem);
+  background: var(--paper, white);
+  color: var(--ink, #161a20);
+  font: 1.125rem/1.67 var(--serif, Georgia, serif);
+  overflow-wrap: break-word;
+}
+.reader-masthead, .reader-masthead nav, .reader-footer, #TOC,
+#title-block-header p, .reader table, .reader > h4, #TOC + p {
+  font-family: var(--sans, system-ui, sans-serif);
+}
+body a { color: var(--link, #195282); text-underline-offset: .18em; }
+body a:hover { text-decoration-thickness: .13em; }
+body :focus-visible { outline: 3px solid var(--link, #195282); outline-offset: 3px; }
+.reader-skip { position: absolute; z-index: 2; top: .5rem; padding: .5rem 1rem; background: white; transform: translateY(-160%); }
+.reader-skip:focus { transform: none; }
+.reader-masthead {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .6rem 2rem; padding: 1.35rem 0; border-bottom: 1px solid var(--rule, #cbd0d2);
+}
+.reader-masthead img { display: block; width: 7.75rem; height: auto; background: white; }
+.reader-masthead nav { display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; font-size: .875rem; }
+.reader-masthead nav a { display: inline-block; padding: .45rem 0; }
+.reader { display: flow-root; max-width: 43rem; margin: auto; }
+#title-block-header { margin: 0 0 2.25rem; padding: clamp(2rem, 6vw, 4.5rem) 0 1.8rem; border-bottom: 1px solid var(--rule, #cbd0d2); }
+#title-block-header::before { content: ''; display: block; width: 3.25rem; height: .22rem; background: var(--spectrum, #555); }
+#title-block-header .title {
+  margin: .26em 0 .3em; font: normal clamp(2.65rem, 6vw, 5.2rem)/1.03 var(--serif, Georgia, serif);
+  letter-spacing: -.048em; text-wrap: balance;
+}
+#title-block-header p { margin: .25rem 0 0; font-size: .94rem; }
+#title-block-header .author { font-weight: 650; }
+#title-block-header .date, #TOC + p { color: var(--muted, #505967); }
+#TOC + p { font-size: .79rem; margin: .15rem 0 1.7rem; }
+#TOC {
+  box-sizing: border-box; margin: 0 0 1.8rem; padding: 1.1rem 1.15rem;
+  background: var(--canvas, #f5f5f2); font-size: .9rem; line-height: 1.4;
+  max-height: min(14rem, 29vh); overflow: auto; scrollbar-gutter: stable;
+}
+#toc-title { margin: 0 0 .9rem; font: 700 .76rem/1.2 var(--sans, system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; }
+#TOC ul { list-style: none; margin: 0; padding: 0; }
+#TOC > ul > li { border-top: 1px solid var(--rule, #cbd0d2); padding: .5rem 0; }
+#TOC li li { border-left: 1px solid var(--rule, #cbd0d2); padding-left: .75rem; }
+#TOC li li a { color: var(--muted, #505967); font-size: .84rem; }
+#TOC a { display: block; padding: .28rem 0; text-decoration: none; }
+#TOC > ul > li > a { font-weight: 650; }
+#TOC a:hover, #TOC a:focus-visible { text-decoration: underline; }
+.reader :is(h2,h3,h4) { text-wrap: balance; scroll-margin-top: 1rem; }
+.reader > h2, .reader > h3 { font-family: var(--serif, Georgia, serif); font-weight: normal; letter-spacing: -.027em; line-height: 1.16; }
+.reader > h2 { margin: 3.4rem 0 1rem; border-top: 1px solid var(--rule, #cbd0d2); padding-top: 1.25rem; font-size: clamp(1.9rem, 3.2vw, 2.65rem); }
+.reader > #introduction-what-an-axor-is-for { margin-top: 0; padding-top: 0; border: 0; }
+.reader > h3 { margin: 2.4rem 0 .75rem; font-size: clamp(1.5rem, 2.6vw, 1.95rem); }
+.reader > h4 { margin: 1.8rem 0 .6rem; line-height: 1.4; font-size: 1.08rem; }
+.reader > p { margin: 0 0 1.12em; }
+.reader > :is(ul,ol) { padding-left: 1.5em; }
+.reader > :is(ul,ol) li { margin: .5em 0; }
+#sources + ol { font-size: 1rem; }
+.reader table {
+  width: 100%; margin: 1.25rem 0 1.8rem; border-collapse: collapse; border-top: 2px solid var(--ink, #161a20);
+  font-size: .94rem; line-height: 1.45; font-variant-numeric: tabular-nums; text-align: left;
+}
+.reader th, .reader td { padding: .6rem .7rem; border-bottom: 1px solid var(--rule, #cbd0d2); vertical-align: top; }
+.reader th { background: var(--canvas, #f5f5f2); }
+.reader table:not(:has(colgroup)) :is(td, th):not(:first-child) { text-align: right; }
+.reader p:has(> math[display="block"]) { overflow-x: auto; background: var(--canvas, #f5f5f2); border-left: 2px solid var(--rule, #cbd0d2); padding: .85rem; }
+.reader math[display="block"] { width: max-content; margin-inline: auto; }
+.reader-footer { clear: both; border-top: 1px solid var(--rule, #cbd0d2); margin-top: 3rem; padding: 1.5rem 0 2.5rem; font-size: .9rem; }
+@media screen and (min-width: 62rem) {
+  .reader { --rail: clamp(15.5rem, 25vw, 19.5rem); max-width: none; padding-left: var(--rail); }
+  #title-block-header { margin-left: calc(-1 * var(--rail)); }
+  #TOC {
+    position: sticky; top: 1rem; float: left; width: calc(var(--rail) - 2rem);
+    margin-left: calc(-1 * var(--rail)); max-height: calc(100vh - 2rem);
+    background: none; padding: .25rem 1rem 0 0;
+  }
+}
+@media screen and (max-width: 40rem) {
+  .reader-masthead { gap: .45rem 1.25rem; padding: .9rem 0; }
+  .reader-masthead nav { gap: 0 1rem; }
+  .reader-masthead img { width: 6.5rem; }
+  .reader table:has(colgroup) { display: block; overflow-x: auto; }
+  .reader table:has(colgroup) :is(th,td) { min-width: 5rem; }
+}
+@page { margin: 18mm 19mm; }
+@media print {
+  html, body { background: white; color: black; }
+  body { margin: 0; padding: 0; max-width: none; font-size: 11pt; line-height: 1.42; }
+  .reader { max-width: none; display: block; }
+  .reader-skip, .reader-masthead nav, .reader-footer, #TOC { display: none; }
+  .reader-masthead { padding: 0 0 10pt; }
+  #title-block-header { margin-bottom: 12pt; padding: 16pt 0 12pt; }
+  #title-block-header .title { font-size: 34pt; }
+  .reader > h2 { font-size: 19pt; margin-top: 18pt; padding-top: 9pt; }
+  .reader > h3 { font-size: 15pt; margin-top: 15pt; }
+  .reader > h4 { font-size: 12pt; }
+  .reader :is(h2,h3,h4) { break-after: avoid; }
+  .reader p { orphans: 3; widows: 3; }
+  .reader table { font-size: 9pt; }
+  .reader :is(th,td) { padding: 4pt; }
+  .reader tr, .reader p:has(> math[display="block"]) { break-inside: avoid; }
+  .reader p:has(> math[display="block"]) { overflow: visible; }
+  body a { color: inherit; }
+}
