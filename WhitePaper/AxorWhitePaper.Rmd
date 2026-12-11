@@ -65,42 +65,25 @@ Think of a page with four boxes, or *buckets*. An **offer** is money waiting for
 
 ### Follow the same 210 units through the book {#ltc-example}
 
-**Before matching (time T).** In this example the book starts empty, and one reference unit is worth 100 units of collateral. Maya offers 110 collateral units long and Ben offers 100 short. Until the order deadline, its owner can cancel the offer. Read across each row: money in the top row is working; money in the bottom row is waiting.
+The book starts empty. One reference unit is worth 100 units of collateral. Maya offers 110 on the long side; Ben offers 100 on the short side. Each can cancel their offer until the order deadline. Once they match, each tracks **one reference unit**, not 100 reference units.
 
-Bucket    | Long | Short
-----------|------|------
-Positions | 0    | 0
-Offers    | 110  | 100
+| Stage | Maya: position / offer | Ben: position / offer | Total |
+|:---|---:|---:|---:|
+| Before the match (T) | 0 / 110 | 0 / 100 | 210 |
+| Matched at 100 (T′) | 100 / 10 | 100 / 0 | 210 |
+| Settled at 90 (T″) | 90 / 10 | 110 / 0 | 210 |
+| Preparing renewal, not yet matched | 100 / 0 | 110 / 0 | 210 |
+| New match at 90 | 100 / 0 | 100 / 10 | 210 |
 
-**After matching (T′).** Only 100 of Maya’s 110 can be paired with Ben’s 100. Each side now tracks one reference unit at the opening price of 100.
+: Follow the collateral down the ledger. In each pair, the first number is in the position; the second is in the waiting offer. Both are amounts of collateral, not prices.
 
-Bucket    | Long | Short
-----------|------|------
-Positions | 100  | 100
-Offers    | 10   | 0
+**Where did the 10 go?** At the first match, only 100 of Maya’s 110 can be paired with Ben’s 100. When the price falls from 100 to 90, 10 moves from Maya’s position to Ben’s. The active balances are now 20 apart. Maya’s waiting 10 never moved: it was not exposed to the price drop.
 
-**Next price (T″): 90.** The 10 drop moves 10 from Maya’s position to Ben’s. The two active balances are now 20 apart. Maya’s 10 waiting on the sidelines was never exposed to the drop.
-
-Bucket    | Long | Short
-----------|------|------
-Positions | 90   | 110
-Offers    | 10   | 0
-
-**Prepare to renew.** If Maya has opted in, the book can draw her 10 waiting units into the next match. The following is a halfway step in the accounting, not a live match of 100 against 110.
-
-Bucket    | Long | Short
-----------|------|------
-Positions | 100  | 110
-Offers    | 0    | 0
-
-**Open the new interval.** Return Ben’s excess 10 to his offers. Now 100 on each side is active at the new price of 90.
-
-Bucket    | Long | Short
-----------|------|------
-Positions | 100  | 100
-Offers    | 0    | 10
+**Why does Maya’s position column go back to 100?** She opted to rematch, so the book draws in her waiting 10. That fourth row is accounting in progress, **not** a live match of 100 against 110. The book returns Ben’s excess 10 to his offer. Only then does the new interval open, with 100 on each side at a price of 90.
 
 Count all four boxes at any stage: they still add to 210. A holder who chooses not to rematch keeps the returned balance without earning later price changes. The book can rearrange the money; it cannot create more. That observation gives us a way to calculate exactly how big a move a match can cover.
+
+To verify which 10 was at risk, follow the [waiting-offer test in Appendix B](#test-one-trade).
 
 ### How much can either side be paid? {#settlement-and-collateral-limits}
 
@@ -109,6 +92,8 @@ Count all four boxes at any stage: they still add to 210. A holder who chooses n
 **When the price is quoted in a different currency.** FX means foreign exchange: the rate for converting one currency or token into another. Publish the asset price and the exchange rate for the same observation time. Convert the opening price at the opening rate and the closing price at the closing rate, then subtract. For example, suppose the price stays at 10 units of the quote currency. At the opening rate, each of those units buys 1 unit of collateral; at the closing rate, it buys 1.10. The price in collateral units rises from 10 to 11. Converting only the change in the quoted price would give zero and miss that gain.
 
 **Read the signs first.** If one reference unit goes from 100 to 90, its change is −10. A long holding two units loses 20; the short gains 20. A plus or minus sign tells us the direction, not whether the contract has gained or lost money.
+
+Suppose the price move calls for Ben to pay Maya 30, but his position has only 25 left to pay her. Can she collect all 30 from that margin? No. The price tells us what the move is worth; the losing side’s free margin tells us whether it can pay in full.
 
 **Proposition 1 (one-epoch transfer).** With no distributions or funding, the signed gain to the long is $g=q(P_1-P_0)$: quantity times price change. Write $L'$ and $S'$ for the long’s and short’s closing margins. Exact settlement is $L'=L+g$, $S'=S-g$. It is feasible if and only if $-L\le g\le S$. In words: the long cannot pay more than its starting margin, and neither can the short. **Why:** adding the two closing balances gives the same total, $L+S$, because the gain on one side cancels the loss on the other. The inequality says that neither closing balance can fall below zero. No division by a price change is necessary, so a flat mark is included. At a boundary a side is exhausted: settle the epoch and require new margin or reduce exposure to zero. Do not roll a zero-price ratio into the next epoch.
 
@@ -183,7 +168,16 @@ So far we have counted a price change and funding. Neither credits Maya with a c
 
 Imagine Maya selling her position before payday. She holds a **laxor**, the long side of an Axor contract that tracks one share of a company. The company has announced a **dividend**, a payment to its shareholders. If Maya sells today and the company pays next week, who gets the corresponding payment from Axor? That depends on when she sells, not on who holds the position next week. The contract sets a **cutoff**: before it, the position carries the right to this payment; at the cutoff, that right separates from the position. Maya does not own the share. Her payment comes from **collateral** (funds set aside in advance) supplied by her matched **saxor**, the short side, not from the company.
 
-Suppose the share price is 100 *cum-dividend* (with the right attached) and 98 *ex-dividend* (without it). Maya holds through the cutoff and sells at 98. On the price change alone she loses $100-98=2$: Axor transfers 2 from long to short. But Maya still has a separate claim backed by 2 that the short set aside. If the company pays 2, then once payment is confirmed Maya can withdraw 2. Her net return is $-2+2=0$ before funding, the separate payment agreed between long and short for carrying the position. The buyer at 98 gets no part of the old dividend. If the event is finalized as a partial payment of just 1, Maya gets 1 and the other 1 goes back to the short who funded that claim. Use a price series **not adjusted for distributions** here: a total-return series already counts the dividend, so paying it separately would count it twice.
+| When | Who holds the long position? | Who has the right to this dividend payment? |
+|:---|:---|:---|
+| Before the cutoff | Maya. The price is 100 *cum-dividend* (with the right attached). | The right travels with the position. If Maya sells now, it goes to the buyer. |
+| At the cutoff | Maya still holds. The price is now 98 *ex-dividend* (without the right). | Maya has a separate claim backed by 2 from the short. She cannot withdraw it yet. |
+| Maya sells at 98 | The buyer now holds the position. | Maya keeps the claim. The sale does not give the buyer any part of this dividend. |
+| Payment becomes final | The sale stands. | If 2 is confirmed, Maya can withdraw 2. If only 1 is confirmed as the final amount, Maya gets 1 and the other 1 returns to the short who funded it. |
+
+: Maya sells before payday. Follow the position down the middle column and the right to payment down the last one.
+
+On the price change alone Maya loses $100-98=2$: Axor transfers 2 from long to short. With the full payment her net return is $-2+2=0$ before funding, the separate payment agreed between long and short for carrying the position. Use a price series **not adjusted for distributions** here: a total-return series already counts the dividend, so paying it separately would count it twice. The [payment test in Appendix B](#test-one-payment) checks both who can collect and who gets unused collateral back.
 
 The convention is **actual-paid, gross, cash only**: use the cash amount actually paid, measured before tax withholding, not the amount announced. The term sheet (the market’s written rules) names the distribution source and says which position owns each event. Expected dividends may change the price someone bids for a laxor, the price someone asks for a saxor, or the funding rate either requires. Expectations do not put money in an account or fix either side’s market price. If there is no secondary market where holders can sell positions to one another, the expectation may show up in funding offers rather than in an observable token price. The same distinction will matter for bond interest: an amount included in a price quote need not be cash the holder can withdraw.
 
@@ -247,9 +241,16 @@ An *axori* is a group of markets that share a way of reporting information. Thin
 
 ### Oracle rules {#oracle-rules}
 
-Suppose a market tracks a reference priced in USD per unit. To value a position for this interval, Axor uses the price from the source and time named in the terms: for example, 12.40 USD per unit. That price is the *mark*. Now suppose the terms also provide for a separate cash payment matching the amount paid on a specified date, up to 30 USD per 1,000 reference units. Did the payment record show the full 30 by the cutoff, or only 15? That answer, not the mark, determines how much of the cash set aside for the event can be released.
+An *oracle* brings information from outside the blockchain into its shared record. A *protocol* is the set of rules the participants and their software follow. Start by asking what fact the contract needs.
 
-An *oracle* brings information from outside the blockchain into its shared record. A *protocol* is the set of rules the participants and their software follow. For marks in a market with frequent trading, Axor needs a price feed that updates often enough. For a dated payment, it needs a statement about the payment record, backed by a deposit that someone can challenge. One answer cannot stand in for the other.
+| | What was the price? | What was actually paid? |
+|:---|:---|:---|
+| Evidence | An accepted price from the feed and observation time named in the terms. A frequently traded reference needs a feed that updates often enough. | Only if the terms track a separate payment: a statement about the named payment record, backed by a deposit and open to challenge. |
+| What it settles | A mark of 12.40 USD per unit values the matched position for this interval. It does not release any cash set aside for a payment. | For an event capped at 30 USD per 1,000 reference units, final evidence of 15 paid by the cutoff supports 15, not 30. It does not set the price of a reference unit. |
+
+: Two different questions for the same market. A price is not a payment receipt; an announced payment is not proof that cash changed hands.
+
+For the case where a price is stale or a report claims more than was paid, see the [evidence tests in Appendix B](#test-evidence).
 
 #### Chainlink OCR: how a price becomes a mark {#chainlink-ocr-how-a-price-becomes-a-mark}
 
@@ -329,7 +330,7 @@ The two sides can exchange the return on a reference without either side having 
 
 ## Appendix A. Why the route prices take can matter {#appendix-returns-across-epochs}
 
-Maya and Ben might keep tracking exactly one reference unit, or choose a new quantity after every price move. Even if the price ends where it started, the two choices can give different results.
+The price goes from 100 to 120 and back to 100. Must Ben finish with his starting balance? If he keeps the same quantity and can cover each move, yes, before funding and distributions. If he resets the quantity to match his remaining equity, no: after the rise he has less left at risk for the trip back. Here is the calculation for both choices.
 
 **Proposition 2 (returns over several intervals).** Number the observations from $0$ (opening) through $n$ (final). At observation $i$, let $P_i$ be the price of one reference unit and $L_i,S_i$ the long and short balances, respectively, in collateral units. Assume full matching, no funding, distributions or withdrawals, and sufficient margin for every transfer.
 
@@ -368,12 +369,12 @@ For a larger market, some work need not be repeated for every holder. For exampl
 
 For each test, start with known deposits, follow the events in order and add up the ending balances. The total must equal the collateral actually held. A test asks not just “Did the right person get paid?” but also “Could they collect the same money again?”
 
-- **One trade:** Try an unchanged price, a move that uses exactly the last unit of margin, a first price of zero, and a jump past each side’s limit. Try a roll with no partner and funding with its sign reversed. Money waiting in the offer bucket must earn no return.
-- **One payment:** Have Maya transfer her position after the entitlement cutoff but before payment. The payment right must stay with Maya. Try a delay, a partial payment, a confirmed cancellation, and a duplicate or corrected report. Check who receives the payment and who gets any unused reserve; a delay alone must release neither. Let the cutoff fall during a market closure: the first mark without the payment right and the detached claim must be accounted for together before checking margin.
+- [**One trade:**]{#test-one-trade} Try an unchanged price, a move that uses exactly the last unit of margin, a first price of zero, and a jump past each side’s limit. Try a roll with no partner and funding with its sign reversed. Money waiting in the offer bucket must earn no return.
+- [**One payment:**]{#test-one-payment} Have Maya transfer her position after the entitlement cutoff but before payment. The payment right must stay with Maya. Try a delay, a partial payment, a confirmed cancellation, and a duplicate or corrected report. Check who receives the payment and who gets any unused reserve; a delay alone must release neither. Let the cutoff fall during a market closure: the first mark without the payment right and the detached claim must be accounted for together before checking margin.
 - **Money at the boundaries:** Try an old exchange rate for the collateral, an exit during a pause, a split of the quantity among accounts, and an amount that leaves a rounding remainder. No payment can come twice, out of order or from another series.
 - **Gas budget:** Measure gas on the target chain for an empty book and for a full book with simultaneous exits, rematches and a payment entitlement cutoff. Include the cost of verifying the chosen round. Test withdrawals after many idle intervals. Report total gas per checkpoint and per day at the advertised schedule, as well as the largest single transaction. Compare any deferred accounting to immediate settlement interval by interval, including a gap followed by a reversal.
 - **Clock and fee tests:** Send two relay calls for the same oracle checkpoint. Reverse their order: the mark, balances and total relay payment must be identical, apart from who receives that payment. Try an early call, a late call with a newer quote, an entry, exit, transfer or cancellation submitted after the deadline but before the relay writes the balances, an absent round, and insufficient fee reserves for renewal. Check a processed but unmatched order against an untouched offer, a partial fill, an exit by a holder, and a checkpoint with positions but no orders. Verify that the total collected plus any operating-budget contribution equals the single earned fee, even with rounding, individual caps or an empty book.
-- **Evidence failures:** Supply a stale feed round after an outage; relay the same answer twice; try a late challenge on a holiday. Reject a false assertion of full payment, then finalize the correct partial amount. Run out of monitoring funds and send a result after the final waiting deadline. Check that the software neither liquidates too soon, pays twice, nor spends user escrow on operations.
+- [**Evidence failures:**]{#test-evidence} Supply a stale feed round after an outage; relay the same answer twice; try a late challenge on a holiday. Reject a false assertion of full payment, then finalize the correct partial amount. Run out of monitoring funds and send a result after the final waiting deadline. Check that the software neither liquidates too soon, pays twice, nor spends user escrow on operations.
 - **Before opening a market:** Specify exactly what the market tracks, which terms govern it, which data sources it is licensed to use, and the levels of risk at which the contract must act. Specify *fixed-point arithmetic*: agree exactly how many decimal places a stored number represents and how to round it. Test how the market resolves disputes and, where the reference includes a promised payment, what happens if it is not made.
 
 ## Sources

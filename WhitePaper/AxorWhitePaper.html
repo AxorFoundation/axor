@@ -94,121 +94,59 @@
 <h3 id="offer-buckets">Four places to keep the money</h3>
 <p>Think of a page with four boxes, or <em>buckets</em>. An <strong>offer</strong> is money waiting for a match; a <strong>position</strong> is money in an active trade. Each can be long or short. An idle offer can be cancelled for its remaining balance until it is locked for a checkpoint. Cash already cleared for withdrawal need not wait for a new price: withdrawing it does not close a position. Only active positions earn price changes and owe or receive funding. Money reserved for a distribution and cash already available to withdraw have separate entries outside these four boxes.</p>
 <h3 id="ltc-example">Follow the same 210 units through the book</h3>
-<p><strong>Before matching (time T).</strong> In this example the book starts empty, and one reference unit is worth 100 units of collateral. Maya offers 110 collateral units long and Ben offers 100 short. Until the order deadline, its owner can cancel the offer. Read across each row: money in the top row is working; money in the bottom row is waiting.</p>
+<p>The book starts empty. One reference unit is worth 100 units of collateral. Maya offers 110 on the long side; Ben offers 100 on the short side. Each can cancel their offer until the order deadline. Once they match, each tracks <strong>one reference unit</strong>, not 100 reference units.</p>
 <table>
+<caption>Follow the collateral down the ledger. In each pair, the first number is in the position; the second is in the waiting offer. Both are amounts of collateral, not prices.</caption>
 <thead>
 <tr class="header">
-<th>Bucket</th>
-<th>Long</th>
-<th>Short</th>
+<th style="text-align: left;">Stage</th>
+<th style="text-align: right;">Maya: position / offer</th>
+<th style="text-align: right;">Ben: position / offer</th>
+<th style="text-align: right;">Total</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Positions</td>
-<td>0</td>
-<td>0</td>
+<td style="text-align: left;">Before the match (T)</td>
+<td style="text-align: right;">0 / 110</td>
+<td style="text-align: right;">0 / 100</td>
+<td style="text-align: right;">210</td>
 </tr>
 <tr class="even">
-<td>Offers</td>
-<td>110</td>
-<td>100</td>
+<td style="text-align: left;">Matched at 100 (T′)</td>
+<td style="text-align: right;">100 / 10</td>
+<td style="text-align: right;">100 / 0</td>
+<td style="text-align: right;">210</td>
 </tr>
-</tbody>
-</table>
-<p><strong>After matching (T′).</strong> Only 100 of Maya’s 110 can be paired with Ben’s 100. Each side now tracks one reference unit at the opening price of 100.</p>
-<table>
-<thead>
-<tr class="header">
-<th>Bucket</th>
-<th>Long</th>
-<th>Short</th>
-</tr>
-</thead>
-<tbody>
 <tr class="odd">
-<td>Positions</td>
-<td>100</td>
-<td>100</td>
+<td style="text-align: left;">Settled at 90 (T″)</td>
+<td style="text-align: right;">90 / 10</td>
+<td style="text-align: right;">110 / 0</td>
+<td style="text-align: right;">210</td>
 </tr>
 <tr class="even">
-<td>Offers</td>
-<td>10</td>
-<td>0</td>
+<td style="text-align: left;">Preparing renewal, not yet matched</td>
+<td style="text-align: right;">100 / 0</td>
+<td style="text-align: right;">110 / 0</td>
+<td style="text-align: right;">210</td>
 </tr>
-</tbody>
-</table>
-<p><strong>Next price (T″): 90.</strong> The 10 drop moves 10 from Maya’s position to Ben’s. The two active balances are now 20 apart. Maya’s 10 waiting on the sidelines was never exposed to the drop.</p>
-<table>
-<thead>
-<tr class="header">
-<th>Bucket</th>
-<th>Long</th>
-<th>Short</th>
-</tr>
-</thead>
-<tbody>
 <tr class="odd">
-<td>Positions</td>
-<td>90</td>
-<td>110</td>
-</tr>
-<tr class="even">
-<td>Offers</td>
-<td>10</td>
-<td>0</td>
+<td style="text-align: left;">New match at 90</td>
+<td style="text-align: right;">100 / 0</td>
+<td style="text-align: right;">100 / 10</td>
+<td style="text-align: right;">210</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Prepare to renew.</strong> If Maya has opted in, the book can draw her 10 waiting units into the next match. The following is a halfway step in the accounting, not a live match of 100 against 110.</p>
-<table>
-<thead>
-<tr class="header">
-<th>Bucket</th>
-<th>Long</th>
-<th>Short</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Positions</td>
-<td>100</td>
-<td>110</td>
-</tr>
-<tr class="even">
-<td>Offers</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Open the new interval.</strong> Return Ben’s excess 10 to his offers. Now 100 on each side is active at the new price of 90.</p>
-<table>
-<thead>
-<tr class="header">
-<th>Bucket</th>
-<th>Long</th>
-<th>Short</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Positions</td>
-<td>100</td>
-<td>100</td>
-</tr>
-<tr class="even">
-<td>Offers</td>
-<td>0</td>
-<td>10</td>
-</tr>
-</tbody>
-</table>
+<p><strong>Where did the 10 go?</strong> At the first match, only 100 of Maya’s 110 can be paired with Ben’s 100. When the price falls from 100 to 90, 10 moves from Maya’s position to Ben’s. The active balances are now 20 apart. Maya’s waiting 10 never moved: it was not exposed to the price drop.</p>
+<p><strong>Why does Maya’s position column go back to 100?</strong> She opted to rematch, so the book draws in her waiting 10. That fourth row is accounting in progress, <strong>not</strong> a live match of 100 against 110. The book returns Ben’s excess 10 to his offer. Only then does the new interval open, with 100 on each side at a price of 90.</p>
 <p>Count all four boxes at any stage: they still add to 210. A holder who chooses not to rematch keeps the returned balance without earning later price changes. The book can rearrange the money; it cannot create more. That observation gives us a way to calculate exactly how big a move a match can cover.</p>
+<p>To verify which 10 was at risk, follow the <a href="#test-one-trade">waiting-offer test in Appendix B</a>.</p>
 <h3 id="settlement-and-collateral-limits">How much can either side be paid?</h3>
 <p><strong>Units and timing.</strong> An epoch is one interval between settlements; <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> numbers the interval. Within it, let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q&gt;0</annotation></semantics></math> be the matched reference quantity, held fixed until the next settlement. Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>,</mo><msub><mi>P</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">P_0,P_1</annotation></semantics></math> here denote the opening and closing marks of that epoch, both in collateral units per reference unit. Write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>P</mi><mo>=</mo><msub><mi>P</mi><mn>1</mn></msub><mo>−</mo><msub><mi>P</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\Delta P=P_1-P_0</annotation></semantics></math> for the closing price minus the opening price. <strong>Free margin</strong> is the collateral still available to pay for a move in price. Write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> for the long’s opening free margin and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> for the short’s. Exclude waiting offers and amounts already set aside for payments.</p>
 <p><strong>When the price is quoted in a different currency.</strong> FX means foreign exchange: the rate for converting one currency or token into another. Publish the asset price and the exchange rate for the same observation time. Convert the opening price at the opening rate and the closing price at the closing rate, then subtract. For example, suppose the price stays at 10 units of the quote currency. At the opening rate, each of those units buys 1 unit of collateral; at the closing rate, it buys 1.10. The price in collateral units rises from 10 to 11. Converting only the change in the quoted price would give zero and miss that gain.</p>
 <p><strong>Read the signs first.</strong> If one reference unit goes from 100 to 90, its change is −10. A long holding two units loses 20; the short gains 20. A plus or minus sign tells us the direction, not whether the contract has gained or lost money.</p>
+<p>Suppose the price move calls for Ben to pay Maya 30, but his position has only 25 left to pay her. Can she collect all 30 from that margin? No. The price tells us what the move is worth; the losing side’s free margin tells us whether it can pay in full.</p>
 <p><strong>Proposition 1 (one-epoch transfer).</strong> With no distributions or funding, the signed gain to the long is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>−</mo><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">g=q(P_1-P_0)</annotation></semantics></math>: quantity times price change. Write <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">L&#39;</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi></mrow><annotation encoding="application/x-tex">S&#39;</annotation></semantics></math> for the long’s and short’s closing margins. Exact settlement is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>′</mi><mo>=</mo><mi>L</mi><mo>+</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">L&#39;=L+g</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>=</mo><mi>S</mi><mo>−</mo><mi>g</mi></mrow><annotation encoding="application/x-tex">S&#39;=S-g</annotation></semantics></math>. It is feasible if and only if <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mi>L</mi><mo>≤</mo><mi>g</mi><mo>≤</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">-L\le g\le S</annotation></semantics></math>. In words: the long cannot pay more than its starting margin, and neither can the short. <strong>Why:</strong> adding the two closing balances gives the same total, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>+</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">L+S</annotation></semantics></math>, because the gain on one side cancels the loss on the other. The inequality says that neither closing balance can fall below zero. No division by a price change is necessary, so a flat mark is included. At a boundary a side is exhausted: settle the epoch and require new margin or reduce exposure to zero. Do not roll a zero-price ratio into the next epoch.</p>
 <p>The fraction <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>1</mn></msub><mi>/</mi><msub><mi>P</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">P_1/P_0</annotation></semantics></math> is the new price divided by the old. At 90 instead of 100 it is 0.9: in the equal-margin example the long keeps 90% and the short keeps 110% of its opening margin. With equal initial margins <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>S</mi><mo>=</mo><mi>q</mi><msub><mi>P</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">L=S=qP_0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mn>0</mn></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P_0&gt;0</annotation></semantics></math>, this recovers the original <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mi>′</mi><mo>=</mo><mi>L</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mn>1</mn></msub><mi>/</mi><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">L&#39;=L(P_1/P_0)</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>′</mi><mo>=</mo><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>−</mo><msub><mi>P</mi><mn>1</mn></msub><mi>/</mi><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S&#39;=S(2-P_1/P_0)</annotation></semantics></math> for <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>P</mi><mn>1</mn></msub><mo>≤</mo><mn>2</mn><msub><mi>P</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">0\le P_1\le 2P_0</annotation></semantics></math>.</p>
 <p>For several matched accounts, let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>j</mi></msub><annotation encoding="application/x-tex">q_j</annotation></semantics></math> be the quantity held by long account <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>i</mi></msub><annotation encoding="application/x-tex">q_i</annotation></semantics></math> the quantity owed by short account <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>. Add <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>j</mi></msub><mi>Δ</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">q_j\Delta P</annotation></semantics></math> to each long and subtract <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub><mi>Δ</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">q_i\Delta P</annotation></semantics></math> from each short; the totals offset because quantities, not necessarily deposits, match.</p>
@@ -320,7 +258,44 @@
 <p>So far we have counted a price change and funding. Neither credits Maya with a cash distribution. If her contract tracks a distribution separately, it needs both a price that does not already count the payment and a record of who is entitled to it. Follow the next example across three dates: when the payment is announced, when the right to it separates from the position, and when the cash is actually paid.</p>
 <h3 id="stock-dividends">Stock dividends</h3>
 <p>Imagine Maya selling her position before payday. She holds a <strong>laxor</strong>, the long side of an Axor contract that tracks one share of a company. The company has announced a <strong>dividend</strong>, a payment to its shareholders. If Maya sells today and the company pays next week, who gets the corresponding payment from Axor? That depends on when she sells, not on who holds the position next week. The contract sets a <strong>cutoff</strong>: before it, the position carries the right to this payment; at the cutoff, that right separates from the position. Maya does not own the share. Her payment comes from <strong>collateral</strong> (funds set aside in advance) supplied by her matched <strong>saxor</strong>, the short side, not from the company.</p>
-<p>Suppose the share price is 100 <em>cum-dividend</em> (with the right attached) and 98 <em>ex-dividend</em> (without it). Maya holds through the cutoff and sells at 98. On the price change alone she loses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>−</mo><mn>98</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">100-98=2</annotation></semantics></math>: Axor transfers 2 from long to short. But Maya still has a separate claim backed by 2 that the short set aside. If the company pays 2, then once payment is confirmed Maya can withdraw 2. Her net return is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-2+2=0</annotation></semantics></math> before funding, the separate payment agreed between long and short for carrying the position. The buyer at 98 gets no part of the old dividend. If the event is finalized as a partial payment of just 1, Maya gets 1 and the other 1 goes back to the short who funded that claim. Use a price series <strong>not adjusted for distributions</strong> here: a total-return series already counts the dividend, so paying it separately would count it twice.</p>
+<table>
+<caption>Maya sells before payday. Follow the position down the middle column and the right to payment down the last one.</caption>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">When</th>
+<th style="text-align: left;">Who holds the long position?</th>
+<th style="text-align: left;">Who has the right to this dividend payment?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Before the cutoff</td>
+<td style="text-align: left;">Maya. The price is 100 <em>cum-dividend</em> (with the right attached).</td>
+<td style="text-align: left;">The right travels with the position. If Maya sells now, it goes to the buyer.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">At the cutoff</td>
+<td style="text-align: left;">Maya still holds. The price is now 98 <em>ex-dividend</em> (without the right).</td>
+<td style="text-align: left;">Maya has a separate claim backed by 2 from the short. She cannot withdraw it yet.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Maya sells at 98</td>
+<td style="text-align: left;">The buyer now holds the position.</td>
+<td style="text-align: left;">Maya keeps the claim. The sale does not give the buyer any part of this dividend.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Payment becomes final</td>
+<td style="text-align: left;">The sale stands.</td>
+<td style="text-align: left;">If 2 is confirmed, Maya can withdraw 2. If only 1 is confirmed as the final amount, Maya gets 1 and the other 1 returns to the short who funded it.</td>
+</tr>
+</tbody>
+</table>
+<p>On the price change alone Maya loses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>−</mo><mn>98</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">100-98=2</annotation></semantics></math>: Axor transfers 2 from long to short. With the full payment her net return is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn><mo>+</mo><mn>2</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-2+2=0</annotation></semantics></math> before funding, the separate payment agreed between long and short for carrying the position. Use a price series <strong>not adjusted for distributions</strong> here: a total-return series already counts the dividend, so paying it separately would count it twice. The <a href="#test-one-payment">payment test in Appendix B</a> checks both who can collect and who gets unused collateral back.</p>
 <p>The convention is <strong>actual-paid, gross, cash only</strong>: use the cash amount actually paid, measured before tax withholding, not the amount announced. The term sheet (the market’s written rules) names the distribution source and says which position owns each event. Expected dividends may change the price someone bids for a laxor, the price someone asks for a saxor, or the funding rate either requires. Expectations do not put money in an account or fix either side’s market price. If there is no secondary market where holders can sell positions to one another, the expectation may show up in funding offers rather than in an observable token price. The same distinction will matter for bond interest: an amount included in a price quote need not be cash the holder can withdraw.</p>
 <p><strong>How Axor remembers Maya after she sells:</strong></p>
 <ol type="1">
@@ -388,8 +363,35 @@
 <h3 id="axori">Axori</h3>
 <p>An <em>axori</em> is a group of markets that share a way of reporting information. Think about how often a useful price comes out: a home-value estimate might change only when a new survey is published, while shares on a stock exchange can trade throughout the day. Markets with similar reporting needs can use the same service. Sharing the service does <strong>not</strong> mean pooling the collateral, the money participants set aside to cover what they might owe.</p>
 <h3 id="oracle-rules">Oracle rules</h3>
-<p>Suppose a market tracks a reference priced in USD per unit. To value a position for this interval, Axor uses the price from the source and time named in the terms: for example, 12.40 USD per unit. That price is the <em>mark</em>. Now suppose the terms also provide for a separate cash payment matching the amount paid on a specified date, up to 30 USD per 1,000 reference units. Did the payment record show the full 30 by the cutoff, or only 15? That answer, not the mark, determines how much of the cash set aside for the event can be released.</p>
-<p>An <em>oracle</em> brings information from outside the blockchain into its shared record. A <em>protocol</em> is the set of rules the participants and their software follow. For marks in a market with frequent trading, Axor needs a price feed that updates often enough. For a dated payment, it needs a statement about the payment record, backed by a deposit that someone can challenge. One answer cannot stand in for the other.</p>
+<p>An <em>oracle</em> brings information from outside the blockchain into its shared record. A <em>protocol</em> is the set of rules the participants and their software follow. Start by asking what fact the contract needs.</p>
+<table>
+<caption>Two different questions for the same market. A price is not a payment receipt; an announced payment is not proof that cash changed hands.</caption>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">What was the price?</th>
+<th style="text-align: left;">What was actually paid?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Evidence</td>
+<td style="text-align: left;">An accepted price from the feed and observation time named in the terms. A frequently traded reference needs a feed that updates often enough.</td>
+<td style="text-align: left;">Only if the terms track a separate payment: a statement about the named payment record, backed by a deposit and open to challenge.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">What it settles</td>
+<td style="text-align: left;">A mark of 12.40 USD per unit values the matched position for this interval. It does not release any cash set aside for a payment.</td>
+<td style="text-align: left;">For an event capped at 30 USD per 1,000 reference units, final evidence of 15 paid by the cutoff supports 15, not 30. It does not set the price of a reference unit.</td>
+</tr>
+</tbody>
+</table>
+<p>For the case where a price is stale or a report claims more than was paid, see the <a href="#test-evidence">evidence tests in Appendix B</a>.</p>
 <h4 id="chainlink-ocr-how-a-price-becomes-a-mark">Chainlink OCR: how a price becomes a mark</h4>
 <p>Start with the price. In Chainlink’s published Off-chain Reporting (OCR) v1.2 design, the feed contract (the program on the blockchain) lists the computers, called <em>nodes</em>, authorized to report. For each round of reporting, a leader asks the nodes what they observed. Each responding node signs its own observation. A digital signature lets others check which node stood behind those data; it does not show that the price was right. The leader collects the observations <em>off-chain</em>, so no one has to send a separate blockchain transaction for every quote. If the leader takes too long, the timeout can trigger a change of leader.<sup><a href="#ref-6">6</a></sup></p>
 <p>The leader sends the proposed report back to the nodes to check before they sign it. A transmitter then sends the signed report to the blockchain. The feed contract checks the signatures and the observations in sorted order, records the median (the middle value), and keeps account of what the operators are owed. In this design, a price change beyond a preset threshold or the passage of a preset amount of time can trigger publication. The feed does not publish every trade. Axor reads the answer the feed contract accepted and checks its timestamp against the terms for this market. Axor cannot pick an individual quote it likes better.<sup><a href="#ref-6">6</a></sup></p>
@@ -432,7 +434,7 @@
 <p>Suppose Maya sells her matched position after a payment right separates from it. When the payment is confirmed, she can collect without the buyer’s permission or a new promise from Ben. The record shows who held the right at the cutoff, how much collateral was set aside, what the evidence confirmed, and how much she can withdraw. If the final result confirms that only half was paid, Maya can withdraw that half and the unused reserve goes back to the short who funded it. Delay alone does not release the reserve. If nobody takes the other side of her next trade, her unmatched balance stops following the price. Maya can check all of those rules before putting money down.</p>
 <p>The two sides can exchange the return on a reference without either side having to buy, borrow or sell the underlying asset. That is what lets them choose the reference independently of what they deposit. What makes the bargain worth taking is knowing who funds it, what can be verified and where the protection ends.</p>
 <h2 id="appendix-returns-across-epochs">Appendix A. Why the route prices take can matter</h2>
-<p>Maya and Ben might keep tracking exactly one reference unit, or choose a new quantity after every price move. Even if the price ends where it started, the two choices can give different results.</p>
+<p>The price goes from 100 to 120 and back to 100. Must Ben finish with his starting balance? If he keeps the same quantity and can cover each move, yes, before funding and distributions. If he resets the quantity to match his remaining equity, no: after the rise he has less left at risk for the trip back. Here is the calculation for both choices.</p>
 <p><strong>Proposition 2 (returns over several intervals).</strong> Number the observations from <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> (opening) through <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> (final). At observation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>i</mi></msub><annotation encoding="application/x-tex">P_i</annotation></semantics></math> be the price of one reference unit and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>i</mi></msub><mo>,</mo><msub><mi>S</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">L_i,S_i</annotation></semantics></math> the long and short balances, respectively, in collateral units. Assume full matching, no funding, distributions or withdrawals, and sufficient margin for every transfer.</p>
 <p>A long that starts with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>0</mn></msub><annotation encoding="application/x-tex">L_0</annotation></semantics></math> and keeps a fixed quantity <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><msub><mi>L</mi><mn>0</mn></msub><mi>/</mi><msub><mi>P</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">q=L_0/P_0</annotation></semantics></math> earns <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> times each price change. Adding successive changes cancels every intermediate price, leaving only the first and last. The fixed-quantity short takes the opposite side:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mi>n</mi></msub><mo>=</mo><msub><mi>L</mi><mn>0</mn></msub><mo>+</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mi>n</mi></msub><mo>−</mo><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><msub><mi>L</mi><mn>0</mn></msub><mfrac><msub><mi>P</mi><mi>n</mi></msub><msub><mi>P</mi><mn>0</mn></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><msub><mi>S</mi><mn>0</mn></msub><mo>−</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>P</mi><mi>n</mi></msub><mo>−</mo><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">L_n=L_0+q(P_n-P_0)=L_0\frac{P_n}{P_0},\qquad S_n=S_0-q(P_n-P_0).</annotation></semantics></math></p>
@@ -479,12 +481,12 @@
 <h3 id="implementation-checks">How to test the rules</h3>
 <p>For each test, start with known deposits, follow the events in order and add up the ending balances. The total must equal the collateral actually held. A test asks not just “Did the right person get paid?” but also “Could they collect the same money again?”</p>
 <ul>
-<li><strong>One trade:</strong> Try an unchanged price, a move that uses exactly the last unit of margin, a first price of zero, and a jump past each side’s limit. Try a roll with no partner and funding with its sign reversed. Money waiting in the offer bucket must earn no return.</li>
-<li><strong>One payment:</strong> Have Maya transfer her position after the entitlement cutoff but before payment. The payment right must stay with Maya. Try a delay, a partial payment, a confirmed cancellation, and a duplicate or corrected report. Check who receives the payment and who gets any unused reserve; a delay alone must release neither. Let the cutoff fall during a market closure: the first mark without the payment right and the detached claim must be accounted for together before checking margin.</li>
+<li><span id="test-one-trade"><strong>One trade:</strong></span> Try an unchanged price, a move that uses exactly the last unit of margin, a first price of zero, and a jump past each side’s limit. Try a roll with no partner and funding with its sign reversed. Money waiting in the offer bucket must earn no return.</li>
+<li><span id="test-one-payment"><strong>One payment:</strong></span> Have Maya transfer her position after the entitlement cutoff but before payment. The payment right must stay with Maya. Try a delay, a partial payment, a confirmed cancellation, and a duplicate or corrected report. Check who receives the payment and who gets any unused reserve; a delay alone must release neither. Let the cutoff fall during a market closure: the first mark without the payment right and the detached claim must be accounted for together before checking margin.</li>
 <li><strong>Money at the boundaries:</strong> Try an old exchange rate for the collateral, an exit during a pause, a split of the quantity among accounts, and an amount that leaves a rounding remainder. No payment can come twice, out of order or from another series.</li>
 <li><strong>Gas budget:</strong> Measure gas on the target chain for an empty book and for a full book with simultaneous exits, rematches and a payment entitlement cutoff. Include the cost of verifying the chosen round. Test withdrawals after many idle intervals. Report total gas per checkpoint and per day at the advertised schedule, as well as the largest single transaction. Compare any deferred accounting to immediate settlement interval by interval, including a gap followed by a reversal.</li>
 <li><strong>Clock and fee tests:</strong> Send two relay calls for the same oracle checkpoint. Reverse their order: the mark, balances and total relay payment must be identical, apart from who receives that payment. Try an early call, a late call with a newer quote, an entry, exit, transfer or cancellation submitted after the deadline but before the relay writes the balances, an absent round, and insufficient fee reserves for renewal. Check a processed but unmatched order against an untouched offer, a partial fill, an exit by a holder, and a checkpoint with positions but no orders. Verify that the total collected plus any operating-budget contribution equals the single earned fee, even with rounding, individual caps or an empty book.</li>
-<li><strong>Evidence failures:</strong> Supply a stale feed round after an outage; relay the same answer twice; try a late challenge on a holiday. Reject a false assertion of full payment, then finalize the correct partial amount. Run out of monitoring funds and send a result after the final waiting deadline. Check that the software neither liquidates too soon, pays twice, nor spends user escrow on operations.</li>
+<li><span id="test-evidence"><strong>Evidence failures:</strong></span> Supply a stale feed round after an outage; relay the same answer twice; try a late challenge on a holiday. Reject a false assertion of full payment, then finalize the correct partial amount. Run out of monitoring funds and send a result after the final waiting deadline. Check that the software neither liquidates too soon, pays twice, nor spends user escrow on operations.</li>
 <li><strong>Before opening a market:</strong> Specify exactly what the market tracks, which terms govern it, which data sources it is licensed to use, and the levels of risk at which the contract must act. Specify <em>fixed-point arithmetic</em>: agree exactly how many decimal places a stored number represents and how to round it. Test how the market resolves disputes and, where the reference includes a promised payment, what happens if it is not made.</li>
 </ul>
 <h2 id="sources">Sources</h2>
