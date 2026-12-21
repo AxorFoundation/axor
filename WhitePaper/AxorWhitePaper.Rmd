@@ -136,6 +136,10 @@ Each long offers a maximum signed rate and each short a minimum. Match the highe
 
 One basis point is 0.01 percentage point. On a one-basis-point grid from −100% through +100% inclusive there are 20,001 possible rates.
 
+**Why can Ben see a negative fee when the auction rate is positive?** The auction uses one rate. A wallet showing each side’s *cost* counts a payment as positive and a receipt as negative. At an auction rate of +4.50%, Maya sees **“pay 4.50%”** and Ben sees **“receive 4.50%”**. His funding cost is −4.50%. These are annual rates for the same transfer, separate from the cost of processing an order.
+
+Now suppose Ben wants to bet on a fall and will pay up to 0.50% a year to take the short side. He asks −0.50%. Maya wants to receive at least 0.25%, so she bids −0.25%. Her bid is higher than his ask. If these are the only orders and they match, the rate is −0.50%: **Ben pays Maya**. At zero neither pays the other.
+
 **How much funding changes hands?** Funding is a payment between the matched long (laxor) and short (saxor). Take the opening value of the matched position, multiply by the annual rate, then charge only for the time the position was open. Use simple interest: funding does not compound within the interval.
 
 | Symbol | Meaning in one settlement interval |
@@ -210,6 +214,20 @@ Divide face by 100, multiply by the quote, and add accrued interest **once**. If
 | Full payment is confirmed | 985, with the clean quote unchanged and no further accrual in this comparison | The reserved 30 becomes spendable. It is not another 30 of price gain. |
 
 If Maya sells just after detachment, the buyer gets the ex position, not her coupon. Compared with her entry mark of 1,000, her price change plus the full payment is $(985-1{,}000)+30=15$, **not 30**, before any separate funding payment. She entered at a price that already included the first half of the interest. This example holds the clean quote and funding terms unchanged; it does not make its accrual reset a universal rule. Fix the settlement date used to calculate accrued interest and the *ex-interest* rules that say when a buyer no longer receives the upcoming coupon. The feed’s change to an ex price and the contract’s detachment of the claim must use the same schedule. Rule 11620 of FINRA, the U.S. Financial Industry Regulatory Authority, illustrates why the settlement and interest convention must be explicit; it does not prescribe the convention for every issue.<sup>[13](#ref-13)</sup>
+
+[**Why would Ben buy the bond and short it at the same time?**]{#bond-hedge} Ben can act as a market maker: he offers to take the other side of Maya’s trade for a fee. Instead of betting on a fall, he buys the actual bond for 1,000 and takes a matching short position on Axor. Follow the same payment through both accounts, with identical prices and coupon rights and enough collateral to settle in full.
+
+| Ben’s account | Price change | Coupon | Net |
+|:---|---:|---:|---:|
+| Bond he owns | −15 | +30 | +15 |
+| Axor short | +15 | −30 | −15 |
+| Both together | 0 | 0 | 0 |
+
+: Dollars before funding and expenses. The issuer pays Ben. Axor pays Maya from the collateral Ben set aside. He cannot count the coupon again as profit.
+
+What is left for Ben? Suppose his net cost to finance the bond, tie up collateral and trade is 4.00% a year. To earn another 0.50% he asks for **+4.50%**. If the auction clears there, his funding cost is **−4.50%**. He receives 4.50% and spends 4.00%, leaving **0.50% a year**. All three rates use the same opening matched value and the same time period. This is a spread on the trade, not a return on his deposit.
+
+At renewal Ben may have to choose between a smaller fee and a smaller hedge. If he owns 100 bonds and renews the short on only 80, a one-dollar fall per bond costs him 100 on the bonds and earns him 80 on Axor. He loses 20 on price alone. He still finances all 100 but receives funding on only 80. If he uses [vault shares](#rolling-erc20-vaults), he must check how many bonds his shares actually track. A difference between the price he can sell at and the Axor mark, a collateral limit or a rise in borrowing costs can also turn the trade into a loss.
 
 **What do Maya and Ben actually deposit?** The bond in this example promises dollars. Its descriptor could name USDC as collateral: then Maya deposits USDC, Ben deposits USDC, and the contract pays out USDC. Another market tracking the very same bond could name USDT instead. Both tokens aim to track the U.S. dollar, so their value in dollars would generally be expected to move less than that of bitcoin (BTC) or ether (ETH). With volatile collateral, Ben’s deposit could lose dollar value even if the bond price stood still.
 
@@ -398,6 +416,14 @@ In the middle row, 135 now backs 125 shares. If the vault matches all 135 at 110
 
 **A stock example.** Suppose one `axAAPL` starts with 200 of backing in a long vault tracking one Apple share, and one `saxAAPL` starts with 200 on the short side. These are illustrative token names. With a mark of 220, their values become 220 and 180. If these two are the only partners, the next match can use just 180 on each side. The long vault has 40 idle. A further rise to 242 earns the long 18, leaving it at 238, even though every price report and every transfer was correct. And the short vault resets its quantity: it does not promise the negative of the stock’s cumulative return. See the [round trip in Appendix A](#appendix-returns-across-epochs).
 
+### How does the vault choose its bid or ask? {#vault-funding-example}
+
+Return to the vault that matched 100 of 125. Should it pay more to put the other 25 to work? One possible rule starts with the middle of three recent [auction rates](#annual-fees). The larger the unfilled fraction of its last offer, the higher a long vault bids or the lower a short vault asks. Each vault sets its own limit in advance.
+
+Suppose the three rates were +4.25%, +4.75% and +4.50%. The middle rate after sorting is +4.50%. A fifth of the long vault’s offer went unmatched. Its [rule](#vault-funding-rule) allows an adjustment of up to 2.50 percentage points. One fifth of that is half a percentage point. Its ceiling is +5.00%, so it bids **+5.00%**.
+
+Suppose a fifth of a short vault’s offer also went unmatched. The same adjustment would lower its ask to +4.00%. But this series requires the minimum receipt in [Ben’s bond trade](#bond-hedge), so the vault asks **+4.50%**. If these two orders trade alone, the long pays 4.50%, not its full bid of 5.00%. If the long can pay only 4.49%, they do not trade. Idle money gives the vault a reason to try a different rate, not permission to break its limit.
+
 ### Who gets a payment if Maya sells before payday? {#vault-payday}
 
 In the [direct trade](#stock-dividends), Maya sold her position after the right to a payment of up to 2 separated. Axor remembered Maya. Here **Axor remembers the vault**. The distinction matters even if Maya owned every share at the cutoff.
@@ -488,6 +514,28 @@ The [vault example](#rolling-erc20-vaults) uses the same rule at first entry and
 Give each share contract one market and version, one side, one collateral token and one set of rules for exposure, leverage, protection limits, funding bids or asks, fees, payments and renewal. Identify it by chain and contract address, not just a ticker. Publish the reference units, price and currency conventions, clocks, size limits and closing rules. A policy that resets exposure against remaining equity and one that tries to hold a fixed quantity need different tokens. Changing economic terms requires a new series and a voluntary move by holders.
 
 The vault must control the Axor account, including the right to withdraw and the duty to maintain reserves. Someone cannot keep that power personally and also issue shares against the same collateral. To wrap an **existing personal position**, the simplest route is to request a nonrenewal, settle, withdraw and deposit into the vault. There can be a gap without exposure. Where Axor supports a transfer to the vault, the parties can instead commit before the deadline to transfer an eligible position at the checkpoint. Settle the old holder first. Verify the quantity actually taken over, the margin, terms, fees and remaining obligations. Leave detached rights with their recorded owners. Issue only against the net value the vault actually receives, once, in place of a cash admission. Reject the transfer if ownership, valuation or reserve checks cannot be enforced together.
+
+### Calculating a vault’s funding limit {#vault-funding-rule}
+
+The [worked example](#vault-funding-example) uses the following optional rule. Each series publishes its starting rate, maximum adjustment, minimum qualifying trade size and either a long bid ceiling or a short ask floor. Use the auction’s signed annual rates throughout, in whole basis points. A short floor of +450 requires a receipt of at least 4.50%. A floor of −50 allows the short to pay up to 0.50%. A long ceiling can also be negative. The vault cannot infer anyone’s borrowing costs from the order book.
+
+**Freeze the inputs.** Name a snapshot time before each order deadline. Use the last finalized state as of that time, not the state when someone calls the vault. If the snapshot cannot be verified in time, skip the new order. For this rule, orders expire after one auction. A retry needs a fresh calculation and a new place in line.
+
+1. **Find the starting point.** Consider the five checkpoints immediately before the target checkpoint for this market version, in observation order. Count only batches final by the snapshot that met the minimum trade size (at least one lot). Take the three most recent qualifying batches. Sort their signed clearing rates and take the middle one, $m$. If fewer than three qualify, use the published starting rate. Skip an empty auction. Count a qualifying trade at zero.
+2. **Measure the shortfall.** Within the same five checkpoints, take the most recent one where this vault offered at least one lot and all its results were final by the snapshot. Sum across its orders: $T$ is the number of lots offered and $U$ the number left unmatched. Include a completely unfilled order even if the auction supplied no rate. Exclude withheld reserves, withdrawals and money never offered. If none qualify, set $T=U=0$.
+3. **Adjust the quote.** Let $D$ be the largest permitted adjustment, a nonnegative number of basis points. For $T>0$, multiply it by the fraction left unmatched and round down to a whole basis point. Otherwise set $d=0$.
+
+$$d=\left\lfloor D\,U/T\right\rfloor \quad (T>0).$$
+
+Add the adjustment for a long, up to its ceiling $C$. Subtract it for a short, down to its floor $A$. Each vault uses its own shortfall and terms. Keep the limits and starting rate on the market’s rate grid.
+
+$$\mathrm{bid}=\min(C,m+d).$$
+
+$$\mathrm{ask}=\max(A,m-d).$$
+
+In the example each of the 125 units offered buys one lot at the opening mark. With $D=250$ and $U/T=25/125$, the adjustment is $d=50$ basis points. The adjustment starts from the reference rate each time, not the last bid. It can cross zero: starting at −25, a long with room under its ceiling bids +25. A short with the same shortfall and a floor of −50 asks −50 rather than −75. If they trade alone, the short pays the long 0.50% a year on the matched amount.
+
+Publish the snapshot, qualifying batches or fallback, offered and unfilled lots, adjustment and locked quote alongside the eventual fill and clearing rate. A large order can influence the next reference rate. Check the limits even when the vault itself helped set all three rates. A caller cannot substitute a newer trade, a pool price or a personal cost estimate.
 
 ### When does a deposit become backing? {#vault-order-rules}
 
@@ -591,6 +639,7 @@ For each checkpoint publish the locked requests, accepted deposits, exits, vault
 
 Add these checks to the [underlying tests](#implementation-checks):
 
+- **Funding quotes:** Replay the [two vaults](#vault-funding-example) at the receipt floor and one basis point below it. Try a negative clearing rate, a zero rate, a missing auction, a late result, a first offer, a partial fill and a complete miss. Rebuild the quote from the frozen inputs. Check both wallets show opposite funding costs, only once, on the matched quantity. Reconcile [Ben’s hedge](#bond-hedge) after a partial renewal against the bonds he still owns.
 - **Ownership:** Replay the [210-unit example](#vault-waiting-offers). Sell all 110 shares before any match: the seller retains no claim. Start again and sell 22 after the first match: the buyer participates in 20 active and 2 idle. Match the remaining 10 without issuing shares. Repeat on the short side after renewal. Delay collection of issued shares across a gain and a loss.
 - **Timing:** Reverse the order of two relays. Transfer shares just before and after the cutoff, between observation and relay, and during a pause. Try a late cancellation and a second claim. No transfer may change the locked batch, rewrite the old result or spend a locked share.
 - **Conservation:** Compare one deposit with many smaller ones. Try a marginal fill, an expired retry, a negative funding rate, simultaneous entries and exits, a fee shortfall, unsolicited collateral and the last fraction of a share. Recompute each owner’s balance, not just the total. Repeat the same admissions with no match, a partial match and a full match. The share counts must agree. Charge a processed order even if it fails to match, but never accrue funding on idle money.
