@@ -83,7 +83,8 @@ body :focus-visible { outline: 3px solid var(--link, #195282); outline-offset: 3
   .reader-masthead { gap: .45rem 1.25rem; padding: .9rem 0; }
   .reader-masthead nav { gap: 0 1rem; }
   .reader-masthead img { width: 6.5rem; }
-  .reader table:has(colgroup) { display: block; overflow-x: auto; }
+  .reader table { display: block; overflow-x: auto; }
+  .reader table:not(:has(colgroup)) :is(th,td) { padding-inline: .35rem; }
   .reader table:has(colgroup) :is(th,td) { min-width: 5rem; }
 }
 @page { margin: 18mm 19mm; }
