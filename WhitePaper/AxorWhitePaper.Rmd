@@ -85,6 +85,8 @@ Count all four boxes at any stage: they still add to 210. A holder who chooses n
 
 To verify which 10 was at risk, follow the [waiting-offer test in Appendix B](#test-one-trade).
 
+What if Maya wants to sell part of her balance without cancelling the offer or waiting for the next price? The [ERC-20 vault example](#vault-waiting-offers) follows these same 210 units and asks which of the two waiting balances a buyer would get.
+
 ### How much can either side be paid? {#settlement-and-collateral-limits}
 
 **Units and timing.** An epoch is one interval between settlements; $k$ numbers the interval. Within it, let $q>0$ be the matched reference quantity, held fixed until the next settlement. Let $P_0,P_1$ here denote the opening and closing marks of that epoch, both in collateral units per reference unit. Write $\Delta P=P_1-P_0$ for the closing price minus the opening price. **Free margin** is the collateral still available to pay for a move in price. Write $L$ for the long’s opening free margin and $S$ for the short’s. Exclude waiting offers and amounts already set aside for payments.
@@ -322,9 +324,106 @@ Compare three ways to decide who supplies the money:
 
 The settlement equations answer “How much can the deposits pay?” The [oracle rules](#oracle-rules) answer “What evidence should move that money, and who has reason to check it?” A useful market needs answers to both.
 
+## Can Maya sell ERC-20 shares on Uniswap between marks? {#rolling-erc20-vaults}
+
+Maya wants to sell part of her investment at noon. Axor will not settle until the afternoon. Ben is happy to keep his side of the trade. Why should either of them have to find a new partner in the Axor book for Maya to sell?
+
+Instead of putting Maya’s name on the long position, put a smart contract there. Call it a **vault**. Maya owns shares in the vault. She can sell some of those shares to another saver while the vault keeps exactly the same position with Ben. Axor will still settle the whole price move with the vault. The buyer pays Maya for a share of that outcome, including whatever has happened since the last mark. The buyer cannot make Axor start the trade over at noon.
+
+This is a proposed way to *wrap* a rolling position. The wrapper gives the shares a standard Ethereum token interface, **ERC-20**, so wallets and exchanges can read balances and transfer shares.<sup>[15](#ref-15)</sup> The **primary market** is where the vault issues shares for collateral (*minting*) and retires them for collateral (*burning*). In a **secondary market** people buy and sell shares that already exist. Only the first changes how many shares there are.
+
+Uniswap is a secondary market. Instead of waiting for another person to agree to the exact trade, Maya can trade against a *liquidity pool*: two tokens that other people have made available to buyers and sellers.<sup>[18](#ref-18)</sup>
+
+| What Maya does | What changes now? | What happens in Axor? |
+|:---|:---|:---|
+| Offers new collateral | She gets a record of her request. | The vault seeks a match at an eligible checkpoint. |
+| Sells shares on Uniswap | The pool takes her shares and pays her in the other token. | Nothing. No exit, new bid or change of partner. |
+| Asks the vault to redeem shares | The vault holds those shares so she cannot sell them too. | It settles the old exposure before taking out her portion. |
+
+: Selling to a pool and redeeming with the vault are two different ways out. One needs a buyer or a pool with money to trade. The other needs a settled account.
+
+The vault follows a published rule for how much to offer, the funding rate it will accept, when to try again and when to stop. Anyone can call the program to carry out a due step. No manager gets to wait for the price and then decide which customers got in. A long vault can face Ben directly, a short vault, or several sellers. The two vaults need not be created together. Their tokens are separate: a share in a laxor vault benefits from a rise on the matched quantity; a share in a saxor vault bears the loss. Neither is title to the investment.
+
+### Whose money is waiting for a match? {#vault-waiting-offers}
+
+Return to the [210 units in the book](#ltc-example). Have Maya send 110 through the long vault and Ben send 100 through the short vault. The price starts at 100. Use equal margins, no funding, fees or distributions, and exact fractions. For each vault the first matched deposit buys one vault share per unit of collateral. That starting scale is a choice, not a promise to pay one forever.
+
+**Before the first match**, Maya has an offer for 110 and no shares. If Ben never arrives, nothing follows the price. Maya can cancel the unlocked offer and get her money back. Once an offer locks, even Maya must wait for the result before she can take back its unfilled part. If Axor checks the offer but finds no partner, the vault issues no shares. A market that charges for processing can still take its earned fee from the separate allowance. A cancellation is effective only when Axor accepts it.
+
+**Ben offers 100.** The first 100 of Maya’s 110 finds a partner. She receives 100 long shares and has a separate right to the waiting 10. Ben receives 100 short shares. Suppose Maya sells all 100 shares now. Does the buyer get her waiting 10? **No.** She never received shares for it.
+
+Follow the case where she keeps her shares and authorizes the vault to try the last 10 again. In the ledger below, *backing* means the net collateral belonging to all shares of that vault. The **net asset value per share** (NAV) is that backing divided by the number of shares. A waiting deposit does not count toward either number.
+
+| At | Long | Bid | Shares | Short |
+|:---|---:|---:|---:|---:|
+| 100 | 100 | 10 | 100 | 100 |
+| 90 | 90 | 10 | 100 | 110 |
+| 90 | 100 | 0 | $111\tfrac{1}{9}$ | 110 |
+| 99 | 110 | 0 | $111\tfrac{1}{9}$ | 100 |
+
+: Read down the marks. Long and Short are the two vaults’ backing. Bid is Maya’s pending collateral. Those three columns always total 210. The share count is for the long vault. The short vault has 100 shares throughout.
+
+The mark of 90 appears twice. The first row at 90 closes the old trade. The second opens the new one. The last row shows both balances at 99 before anyone withdraws.
+
+**Why issue more than 10 new shares?** At the close of the old trade, the first 100 shares have lost 10. They are now worth 0.90 each. At renewal, Ben has 110 to offer, enough to cover the long vault’s 90 and Maya’s remaining 10. That last 10 buys $10/0.90=11\tfrac{1}{9}$ shares at the same 0.90 each. Issuing only 10 would give earlier shareholders part of the new deposit. The rule has to work even if Maya sold her first 100 shares to someone else.
+
+**Now it is Ben’s turn to wait.** Of his vault’s 110, only 100 matches. The other 10 came from a position that his shares already owned. It stays inside the short vault. Anyone buying half the short shares buys an interest in half the position **and** half that idle 10. Ben cannot cancel that 10 for his personal account. A later match of the 10 creates no more short shares.
+
+This is the difference between **a deposit waiting to get in** and **a vault waiting to get back in**. The first belongs to a named depositor. The second belongs to all the existing shares. Someone who wants exposure sooner can look for existing shares on an exchange and check what fraction is matched. Buying shares there does not cancel an outstanding deposit request. Unless the buyer cancels the unlocked remainder, both trades could go through. The [order rules in Appendix C](#vault-order-rules) apply the distinction when many people arrive together.
+
+### Who earns the move from 90 to 99? {#vault-share-sale}
+
+At 90 the two vaults match 100 against 100. They now track $100/90=10/9$ reference units. At noon Maya sells 20 shares. Suppose a buyer pays her 18.40 units of collateral, an average of 0.92 each, ignoring trading costs. For a direct sale the buyer supplies the 18.40; on Uniswap the pool does. Either way, the long vault still has 100. It does not send 18.40 to Maya or reduce its position.
+
+The 20 shares represent 18% of the long vault, or one fifth of a reference unit at this match. The rise of 9 earns the whole vault 10. Each share is now worth $110/(1{,}000/9)=0.99$. Whoever holds the 20 shares now owns 19.80 of backing. A buyer who paid 18.40 and held through that mark gained 1.40 on that price, not the whole 1.80 increase over the previous NAV. Part of the move was already in the price Maya got.
+
+Suppose the direct buyer asked to **redeem** those 20 shares in time for the mark of 99. The vault sets aside 19.80 and retires the 20 shares. That leaves 90.20 backing $91\tfrac{1}{9}$ shares, still 0.99 each. The buyer can collect later without bearing the next move. There need not be a new short to pay for this exit: the old match just settled. An instruction first sent after seeing 99 cannot claim that price, even if the relay has not yet written the balances.
+
+### What if only part of the position renews? {#vault-rematch}
+
+Start a different interval with 100 of long backing, 100 shares and a mark of 100. The vault offers all 100. The next price is 110. How much does a holder of 20 shares have then?
+
+| Active | Idle | Gain | Total | For 20 |
+|---:|---:|---:|---:|---:|
+| 100 | 0 | 10 | 110 | 22.00 |
+| 60 | 40 | 6 | 106 | 21.20 |
+| 0 | 100 | 0 | 100 | 20.00 |
+
+: Active is the matched balance. Total is the backing of all 100 shares at 110. The last column shows how much belongs to 20 of them. Only the active balance earns the 10% rise. The same assumptions about margin and costs apply.
+
+In the middle row, the 40 earns no price return and owes no funding. If the price had fallen 10% instead, backing would have fallen to 94. A match for the 40 at a later price cannot recover a missed gain or impose a missed loss. In the last row the shares can still trade, but for that interval they represent collateral with **no reference exposure**. A seller may find a buyer on an exchange when the vault cannot find a short in Axor. The reverse can happen too.
+
+**A stock example.** Suppose one `axAAPL` starts with 200 of backing in a long vault tracking one Apple share, and one `saxAAPL` starts with 200 on the short side. These are illustrative token names. With a mark of 220, their values become 220 and 180. If these two are the only partners, the next match can use just 180 on each side. The long vault has 40 idle. A further rise to 242 earns the long 18, leaving it at 238, even though every price report and every transfer was correct. And the short vault resets its quantity: it does not promise the negative of the stock’s cumulative return. See the [round trip in Appendix A](#appendix-returns-across-epochs).
+
+### Who gets a payment if Maya sells before payday? {#vault-payday}
+
+In the [direct trade](#stock-dividends), Maya sold her position after the right to a payment of up to 2 separated. Axor remembered Maya. Here **Axor remembers the vault**. The distinction matters even if Maya owned every share at the cutoff.
+
+Consider a vault whose terms say to keep payments in the vault. Its one matched reference unit goes from 100 to 98 without the payment right. The short has set aside an extra 2. The long vault now has 98 from the price account and a conditional claim. It does not have 100 in cash. If Maya sells all her vault shares to Jo, she sells the interest in that claim with them. The amount Jo pays her is theirs to agree on.
+
+| Final evidence | Long vault, now owned by Jo | Short vault, including any refund |
+|:---|---:|---:|
+| Full payment of 2 | 98 + 2 = 100 | 102 + 0 = 102 |
+| Final payment of 1 | 98 + 1 = 99 | 102 + 1 = 103 |
+| Confirmed cancellation | 98 + 0 = 98 | 102 + 2 = 104 |
+
+: There are 202 units, including the extra 2. A delay is none of these rows: 98 and 102 are settled and 2 is still held separately. Assume no other trade or charge.
+
+What if, **instead of buying from Maya**, Jo could put 98 into the vault for half the shares while the answer was pending? That would give Jo half of an old claim without paying Maya for it. Letting Maya redeem at 100 would require paying out money the vault might never receive. For this version, stop creating and retiring shares against an unresolved right. A sale of outstanding shares remains possible at a price the parties accept. The [payment rules](#vault-event-rules) cover the delay, the short’s possible refund and a different design for savers who want a separate spendable payment.
+
+### What keeps the exchange price near the value of a share? {#vault-uniswap}
+
+A Uniswap pool holds tokens supplied by people willing to trade. For example, a pool might hold long-vault shares and USDC. A swap changes the mix in the pool. The price depends on the liquidity available at the prices the trade crosses, the size of the trade and the swap fee.<sup>[18](#ref-18)</sup> Supplying those tokens is a separate decision from posting a saxor. The pool does not supply the short margin, and Axor does not supply the pool’s USDC.
+
+If shares trade above what it costs to create them, someone can try to obtain new shares and sell them. If they trade below what the vault will pay, someone can buy and request redemption. This attempt to profit from the difference is called *arbitrage*. In both directions the trader must compare an executable price today with an uncertain result later. A long line of unmatched deposits can keep a premium in place. An unresolved payment can hold up redemption and leave a discount. Fees, a change in the mark or a thin pool can wipe out either trade’s profit.
+
+Show **three prices**, each in its own units and with its time: the reference mark per reference unit, the last settled NAV per vault share and the exchange quote for the number of shares the customer wants to trade. Beside them show the matched quantity per share, the idle balance, the signed funding rate and the next eligible checkpoint. A pool can react to news while the reference market is closed. Never let that pool set the Axor mark or the vault’s conversion price. A buyer can trade a share at any hour the pool has liquidity; the share cannot promise a price, a buyer or a new match.
+
 ## What Maya can check at the end {#conclusion}
 
 Suppose Maya sells her matched position after a payment right separates from it. When the payment is confirmed, she can collect without the buyer’s permission or a new promise from Ben. The record shows who held the right at the cutoff, how much collateral was set aside, what the evidence confirmed, and how much she can withdraw. If the final result confirms that only half was paid, Maya can withdraw that half and the unused reserve goes back to the short who funded it. Delay alone does not release the reserve. If nobody takes the other side of her next trade, her unmatched balance stops following the price. Maya can check all of those rules before putting money down.
+
+If Maya buys a [vault share](#rolling-erc20-vaults) instead, she should ask two more questions: How much of each share is matched right now? If a payment has separated, will the vault keep it or pay the person who held the share at the cutoff? [Appendix C](#vault-accounting) shows how to check both answers against the accounts.
 
 The two sides can exchange the return on a reference without either side having to buy, borrow or sell the underlying asset. That is what lets them choose the reference independently of what they deposit. What makes the bargain worth taking is knowing who funds it, what can be verified and where the protection ends.
 
@@ -377,6 +476,126 @@ For each test, start with known deposits, follow the events in order and add up 
 - [**Evidence failures:**]{#test-evidence} Supply a stale feed round after an outage; relay the same answer twice; try a late challenge on a holiday. Reject a false assertion of full payment, then finalize the correct partial amount. Run out of monitoring funds and send a result after the final waiting deadline. Check that the software neither liquidates too soon, pays twice, nor spends user escrow on operations.
 - **Before opening a market:** Specify exactly what the market tracks, which terms govern it, which data sources it is licensed to use, and the levels of risk at which the contract must act. Specify *fixed-point arithmetic*: agree exactly how many decimal places a stored number represents and how to round it. Test how the market resolves disputes and, where the reference includes a promised payment, what happens if it is not made.
 
+## Appendix C. How a rolling vault would keep its books {#vault-accounting}
+
+The [vault example](#rolling-erc20-vaults) uses one rule for admitting deposits: **issue shares for the part that gets a match**. Once issued, all shares own the same fraction per share of everything the vault retains, including any balance that fails to renew. Here is one implementation design. The allocation rules belong to the wrapper. They give its orders no extra rights in Axor.
+
+### What belongs in one token? {#vault-series}
+
+Give each share contract one market and version, one side, one collateral token and one set of rules for exposure, leverage, protection limits, funding bids or asks, fees, payments and renewal. Identify it by chain and contract address, not just a ticker. Publish the reference units, price and currency conventions, clocks, size limits and closing rules. A policy that resets exposure against remaining equity and one that tries to hold a fixed quantity need different tokens. Changing economic terms requires a new series and a voluntary move by holders.
+
+The vault must control the Axor account, including the right to withdraw and the duty to maintain reserves. Someone cannot keep that power personally and also issue shares against the same collateral. To wrap an **existing personal position**, the simplest route is to request a nonrenewal, settle, withdraw and deposit into the vault. There can be a gap without exposure. Where Axor supports a transfer to the vault, the parties can instead commit before the deadline to transfer an eligible position at the checkpoint. Settle the old holder first. Verify the quantity actually taken over, the margin, terms, fees and remaining obligations. Leave detached rights with their recorded owners. Issue only against the net value the vault actually receives, once, in place of a cash admission. Reject the transfer if ownership, valuation or reserve checks cannot be enforced together.
+
+### From a request to a fill {#vault-order-rules}
+
+Keep a request record separate from the transferable balance. It identifies who supplied the funds or shares, who can collect, the amount still pending, the first eligible checkpoint, the last permitted attempt, the fee limit and what to do with any remainder. In this design a pending request cannot be sold as a vault share. Track the following states **by amount**: a single request can produce both shares to collect and a deposit still waiting.
+
+| State of the money or shares | Permitted action |
+|:---|:---|
+| Received, not locked | Verify receipt. Cancel the unused amount and return it, or amend it for an eligible batch. No exposure on a new deposit. |
+| Committed to a checkpoint | Lock the instructions and amounts. A later change cannot affect the locked attempt. A locked redemption still bears the old result. |
+| Offered, not filled | No shares for that deposit. Once released, return it or retry under the original authority. Never submit a second copy of a live offer. |
+| Partly filled | Record the exact filled amount, the shares it bought and the residual separately. A cancellation can affect only the unlocked residual. |
+| Filled, awaiting collection | Hold the issued shares for their owner. They participate immediately even if collected after several marks. |
+| Exit priced and funded | Retire the redeemed shares and reserve the exact payout. It no longer takes gains or losses. |
+| Collected | Reduce the corresponding claim by what was delivered. An old receipt cannot be used again. |
+
+: The states describe an instruction, not a whole wallet. The same wallet can hold transferable shares, an unfilled deposit and cash from an earlier redemption.
+
+**Before the deadline.** Fix the eligible requests and the vault’s Axor instructions in time for the [underlying lock](#sampling-and-rebalancing). Allow time for the vault’s own transaction to become final. A request reaching the vault on time but missing the underlying lock cannot be backdated. Show which checkpoint actually accepted it. Lock renewal instructions too, including the fraction to withhold for redemptions. The vault may not see the mark and then choose whether to submit a winning order. A missed relay can be replaced; a missed order cannot. If the vault misses the lock, the existing Axor instruction, including any standing renewal, still controls. Return an uncommitted request or carry it forward only as authorized.
+
+**Between lock and settlement.** Take the [4:02 observation delivered at 4:05](#sampling-and-rebalancing). At 4:03 Maya can still transfer unlocked shares to Jo at a price they agree on. Jo cannot turn that purchase into a redemption at 4:02. A cancellation sent at 4:03 cannot remove a bid from the locked book either. If the bid fills, its original depositor receives the shares even if the vault records them at 4:05.
+
+**At the observation.** Apply the following order to the one locked batch, using the qualifying sample even if the transaction finishes later:
+
+1. Settle the old matched quantities, net funding and apply the [margin limits](#settlement-and-collateral-limits). Reconcile linked payment rights, price changes and reserves in the [required order](#from-observation-to-settlement). Use the actual transfers, not the uncapped return. Do not convert shares if a required value is unresolved.
+2. Compute the old shareholders’ net backing. Reserve the proceeds of eligible exits before offering anything again. Exiting shares take the old result, not the next one. An entrant cannot fund an otherwise unpayable exit.
+3. Let Axor match the precommitted offers at that mark. Use its [funding auction](#annual-fees): highest bid against lowest ask, ties in recorded order, all fills at the highest accepted ask. A bid of 4% does not cross an ask of 5%, even in a book full of shorts. A vault cannot raise its limit after the deadline. An accepted rate belongs to the new interval.
+4. Attribute actual fills, issue the corresponding shares and release or carry forward each remainder. Publish one complete result. A delay in writing part of a batch does not allow a second price, a second attempt or a conversion on half-written accounts.
+
+**Which money gets a scarce match?** For one combined offer on identical terms, first allocate the fill to reinvestable backing of continuing shares, then to pending deposits. Suppose 80 of existing money and 50 of new money compete for a fill of 60. All 60 goes to existing backing, 20 stays idle inside and 50 stays outside. If the fill is 110, the old 80 is fully matched and 30 of the 50 comes in. These amounts assume equal margins and no additional reserves. This rule can leave new depositors waiting; show the amount ahead of them.
+
+Do not add new money to an old order to inherit its place. A combined submission takes its own place in Axor. If renewals and entries are separate orders, respect their actual priority and fills instead. Never relabel a fill that Axor assigned to a different order. Even when an entry order fills in full, its new shares hold a fraction of the whole portfolio, including any idle balance, not an exclusive claim on that fresh match.
+
+**Sharing a partial fill.** Divide a new-money fill within one batch in proportion to eligible deposits on the same terms. If two requests for 60 and 40 share a fill of 30, admit 18 and 12, leaving 42 and 28. Each unfilled amount can expire, be cancelled once unlocked or enter a later authorized batch at that batch’s price. An expiry stops future attempts; it cannot unlock money still committed. Limit retries by count or date and the remaining fee allowance. Never silently turn a waiting deposit into a loan to the vault.
+
+**What must Axor support?** Same-mark renewal after a partial exit requires an enforceable instruction such as “withhold this fraction of the settled balance, offer the rest up to this limit.” The fraction and limits are fixed before the price, not the final number of collateral units.
+
+If the available contract can only accept fixed amounts, do not assume this feature. For a batch that needs it, commit to stop renewing, settle and pay exits first. Offer the known remaining funds at a later eligible checkpoint. In particular, if Axor cannot reject entry automatically on exhaustion of the old vault or an unresolved payment, never expose a new deposit to that outcome. Wait for a complete close before committing it. The shares can still trade during the gap; display the missing exposure. The same principle applies to an already resting offer: confirm its release before counting it toward exits or a replacement bid. Never give the relay a right to trade retroactively.
+
+### Can a deposit or redemption change the value of other shares? {#vault-nav}
+
+Compute a price only at a complete valuation, after the old result and attributable charges but before the new flows. Count the vault’s collateral once whether held locally or in Axor. Moving a balance from an offer into margin, or from Axor to the vault’s wallet, is not income.
+
+- **Include** settled margin, the vault’s own idle offers, its free cash and refundable fee balances belonging to shareholders. Deduct obligations not already paid. Reserved funds need not be available for trading just because they have value.
+- **Exclude** pending deposits and their separate fee balances, cash reserved for completed exits or refunds, the sponsor’s budget and amounts owed to separately recorded beneficiaries. Never add the counterparty’s margin, the reference notional or a pool’s trading reserves. Keep contingent amounts on a separate record until resolved under the series policy.
+- **Count shares once.** Include outstanding shares held for collection, those held by a pool and those locked for exits not yet priced. Do not also count the corresponding receipts. An approved allowance to spend shares gives nobody a second balance.
+
+Let $A$ be this net backing in collateral units and $H$ the number of outstanding shares. For $A>0$ and $H>0$ the common conversion price is $v=A/H$ collateral units per share. Let $r$ be shares retired, $0\le r\le H$, and $d$ the net collateral admitted by new fills. For this calculation take no separate conversion charge and use exact arithmetic. Pay $rv$ on exit and issue $d/v$ new shares. The new backing and supply are
+
+$$A'=A-rv+d,\qquad H'=H-r+d/v.$$
+
+**Proposition 3 (equal treatment at one mark).** If $H'>0$, then $A'/H'=v$. Substitute $A=Hv$ in the first expression: $A'=v(H-r+d/v)=vH'$. This proves that changing the number of shares at the same fair accounting price neither transfers past losses to an entrant nor leaves past gains behind for the next owner. It says nothing about tomorrow’s price or the availability of a match.
+
+**Try an exit and an entry together.** With 90 behind 100 shares, an exit of 20 requires 18. Only 72 of the old money can renew. If a new 18 matches, issue 20 and finish with 90 behind 100 shares. If the 18 stays unmatched, finish with 72 behind 80 shares and return or hold the 18 separately. Both results give 0.90 per share. In neither case may the depositor’s 18 be counted as both the old holder’s payout and new margin.
+
+**Separating value from exposure.** At a positive opening mark $P$ with matched quantity $q$, report $q/H'$ reference units per share and $qP/A'$ matched notional per unit of backing, using the new totals when positive. Give the exposure a minus sign for a short. Only in the unleveraged example with no other reserves does the second magnitude equal the fraction of backing matched. Also report matched and offered quantities separately. A fully filled order may have put only a small part of the vault to work.
+
+### Fees, rounding and withdrawals {#vault-fees}
+
+Apply the [single checkpoint fee](#who-pays-and-why-check), not one full Axor fee for each token holder. A checked but unfilled order can cost money; an untouched resting offer does not. A partial fill is still one processed order. Charge the old book for settling its lots and processing its renewal or exit orders. Charge new depositors’ separate fee allowances for their processed entry orders. For a combined order divide its order charge once, by the amounts offered from each source, including the unfilled part. Allocate each group’s charge under its published rule. Do not charge an entrant for yesterday’s position. Return unused allowances when no longer needed.
+
+Size each bid for **both** the free margin and the additional balances its fill requires. Reserve the next settlement and eventual exit costs, and any required payment collateral, before taking the risk. For a partial fill, admit only the corresponding funded amount, including its share of the required refundable reserves.
+
+For example, if each 100 admitted needs 2 kept for future fees and 98 posted as margin, a match using 49 of margin admits 50, not 49 or 100. The remaining 50 stays outside. This example assumes no other reserves or current charges. Keep the amount at risk distinct from the amount admitted. A reserve is not a fee paid.
+
+If resources are short, reduce or skip renewal; do not raid a pending deposit, a payout or event escrow. Budget separately for the vault’s own calls and disclose who pays them. A wallet-to-wallet transfer triggers no Axor checkpoint charge.
+
+Use integer units with a published decimal scale. The fractions in the examples precede rounding. Compute the common ratio from the totals, not from a rounded displayed NAV. Round issued shares and exit proceeds down at the smallest supported unit. Allocate indivisible fill lots by largest fractional remainder with a fixed request-order tie break. Book residual value once to the continuing pool, or assign the last units among final claimants by the published remainder rule on closure. Set minimum sizes and limits **before** bidding so a permitted fill cannot take money for zero shares. If the contract cannot enforce a minimum or an acceptable bound, do not submit the order. Never reject an already binding fill merely because a later quote looks better.
+
+**First and last shares.** An empty vault with no old claims uses its stated initial scale. Do not let a stray token transfer set that scale or inflate the recorded backing; reconcile actual receipts to authorized deposits and isolate any surplus. If everyone exits, skip new offers in that batch. Reserve all proceeds, settle dust and close the old account before admitting a fresh group. If backing is exhausted with shares outstanding, stop issuance. Record the loss, resolve any outstanding rights and retire the failed series. Do not divide by zero or use a new depositor to restore the old shares.
+
+**An exit is not an order to sell on Uniswap.** Hold the submitted shares, allow cancellation only before lock, then remove the redeemed amount from renewal. If final cash is still in transit, keep it segregated and show the outstanding claim. Mark it ready for collection only when funded. Cash already finalized for a particular user remains withdrawable during a pause. Idle backing of the whole vault is not that user’s cash. Reserve processing capacity for exits even if all holders ask to leave. If the book must wait for settlement, no first caller may take the liquid balance at a stale price.
+
+### Payments and interruptions {#vault-event-rules}
+
+**Payments retained by the vault.** Before crossing a cutoff, fund the maximum on the short side or reduce the quantity. Record the vault’s matched quantity, the amount reserved, the event ID and its role as recipient or funding short. Link separation to the price without the right before any margin test. The [payday example](#vault-payday) counts the two potential claims on the same pot, never two pots. A total-return reference already including the payment creates no second right.
+
+For this conservative version, block primary conversions while an old payment or refund could still change the price paid to entrants or leavers. For a known cutoff, instruct the vault before the lock to settle through separation and sit out the next match if payment remains conditional. Stop the entire roll, not just a fraction: all shares still own the same portfolio. If the contract cannot condition the batch safely, skip that renewal outright. For an unexpected event, apply the underlying pause and wind down any binding exposure at the first permitted close.
+
+A redemption caught by a hold stays pending, not priced at the last NAV. Release uncommitted deposits on request; refund locked ones only once Axor releases them. Keep committed exit shares locked and participating until the permitted exit, and show the reason and deadline. Apply final proceeds or refunds to backing once. Use the next eligible locked valuation, not a price chosen after seeing the outcome. Publish a maximum hold period after which the vault enters wind-down and admits no further risk. This does not advance an event deadline or turn disputed cash into a payout.
+
+**A different token for spendable income.** A distributing series could instead fix the beneficiaries at a verifiable share-ownership cutoff and pay them separately. Specify the exact chain boundary and its ordering relative to entries, exits and transfers before trading starts. Include the beneficial owners of locked and uncollected shares once. Keep the detached claim or refund out of continuing NAV even if the holder sells or redeems. Divide only the final proceeds by the eligible shares at cutoff. A pool address may hold shares for many liquidity providers. Unless the pool can collect the payment and allocate it to the right people, that claim could be stranded. The retained-payment version needs no such look-through. Never combine the two policies in one token.
+
+**When the normal course breaks:**
+
+- **Margin is exhausted.** On the [100 against 25 example](#leverage-and-the-protection-band), a rise of 40 transfers only 25 to the long. Record the unpaid 15 as a shortfall, not a receivable worth 15. Stop the exhausted match. Retain any idle money for its owners. A zero closing mark can settle the old trade but cannot be the denominator for a new one.
+- **A price, currency conversion or cross-check fails.** Reject stale, missing or conflicting data. Freeze increases and forced sales, and do not convert at the pool price. Preserve the underlying rights to add collateral, cancel unlocked offers and collect finalized cash. At the price longstop use the validated fallback or the remaining free balances in the last finalized ledger, as the [outage rule](#from-observation-to-settlement) requires.
+- **An event is disputed.** A late report or a rejected amount is not a zero payment. Keep the recorded claims intact until final evidence or the separate event deadline and its predetermined split. A price fallback cannot release event money. Ignore duplicate or late results for a closed event.
+- **The series ends.** Stop admission and renewal, cancel releasable residual offers, refund pending amounts net of earned charges and settle the remaining position. Apply the reference’s own end rule, for example the [last payment on a bond](#corporate-bonds). Once only final cash remains, redeem outstanding shares pro rata without requiring another mark or another partner. A sale before retirement transfers the remaining interest, never cash already reserved for a former holder.
+
+### Ethereum interfaces and checks before launch {#vault-implementation}
+
+Keep the share a conventional transferable ERC-20. A transfer changes balances and leaves supply, vault backing, locked requests and the Axor position alone. Do not tax transfers or periodically rewrite wallet balances to show gains (a *rebase*). Uniswap v3 documents router problems with transfer fees and losses to active liquidity providers from negative rebases.<sup>[19](#ref-19)</sup> Report the price per share instead. A pause in conversions need not freeze ordinary transfers; a pool trading through that pause can be badly out of date.
+
+ERC-4626 describes shares in a vault with a single underlying token.<sup>[16](#ref-16)</sup> Here that token would be the collateral, not the investment being tracked. For the two delayed flows, ERC-7540 distinguishes **pending**, **claimable** and **claimed**. A depositor supplies assets with `requestDeposit` and later collects shares with `deposit` or `mint`. A redeemer gives up control of shares with `requestRedeem` and later collects assets with `redeem` or `withdraw`. Collection is a separate user action, not a second deposit or a second burn.<sup>[17](#ref-17)</sup>
+
+For an ERC-7540 implementation, use distinct nonzero request IDs for groups clearing on different terms or at different rates. Keep the share and cash claims for different batches separate. Requests sharing a nonzero ID must become claimable together at the same exchange rate and in the same proportion on a partial fill. Identify each participant by ID and controller, the account entitled to act on the request. With both flows asynchronous, `previewDeposit`, `previewMint`, `previewRedeem` and `previewWithdraw` must revert. Cancellation needs its own rules.<sup>[17](#ref-17)</sup>
+
+Do not silently reprice an unfilled remainder under the same ID. In a one-attempt design, close the unfilled portion through an explicit cancellation and refund process; a retry needs fresh authority or an agreed standing instruction and a distinct request. If indivisible lots prevent proportional treatment, do not group those requests under a shared ID.
+
+Publish separate estimates with timestamps, not promises of execution. Test operator approvals, the required ERC-165 and ERC-7575 interfaces, rounding, cancellation and claim behavior before claiming conformance.<sup>[17](#ref-17)</sup> The wrapper proposal does not require an exchange to implement these vault calls.
+
+For each checkpoint publish the locked request totals, order IDs, mark and observation time, settled transfers, funding, fees, reserve changes, fills and next exposure. Reconcile opening and closing supply to issues and retirements. Reconcile all collateral to shareholder backing, other owners’ balances and liabilities without counting a claim and the cash securing it twice. Show what is waiting, what can be cancelled, what can be collected and when an attempt expires.
+
+Add these checks to the [underlying tests](#implementation-checks):
+
+- **Ownership:** Replay the [210-unit example](#vault-waiting-offers). Sell before the second fill; the original depositor still owns the pending 10. Sell on the short side after renewal; the buyer participates in the idle 10. Delay collection of issued shares across a gain and a loss.
+- **Timing:** Reverse the order of two relays. Transfer shares just before and after the cutoff, between observation and relay, and during a pause. Try a late cancellation and a second claim. No transfer may change the locked batch, rewrite the old result or spend a locked share.
+- **Conservation:** Compare one deposit with many smaller ones. Try no fill, a marginal fill, an expired retry, a negative funding rate, simultaneous entries and exits, a fee shortfall, unsolicited collateral and the last fraction of a share. Recompute each owner’s balance, not just the total.
+- **Failure:** Repeat the event table with delayed, partial and repeated reports, a failed price source, a lost counterparty at renewal and a sale through a pool. Empty the pool without closing the vault; close the vault without relying on the pool. A pool quote must change neither payout.
+- **Capacity:** Bound work by orders and claims, not by every wallet that ever held a share. Test all exits together and both deadlines during a backlog. A failed payout must leave its owner’s claim intact without blocking anyone else’s. Compare the result with a complete, in-order ledger before accepting deposits.
+
 ## Sources
 
 1. <span id="ref-1"></span>[Axor Foundation — protocol description](https://axorfoundation.github.io/axor)
@@ -393,3 +612,8 @@ For each test, start with known deposits, follow the events in order and add up 
 12. <span id="ref-12"></span>[UMA — Optimistic Oracle V3 Data Asserter](https://docs.uma.xyz/developers/optimistic-oracle-v3/data-asserter.md)
 13. <span id="ref-13"></span>[FINRA — Rule 11620, Computation of Interest](https://www.finra.org/rules-guidance/rulebooks/finra-rules/11620)
 14. <span id="ref-14"></span>[FINRA — Trade Reporting and Compliance Engine](https://www.finra.org/filing-reporting/trace)
+15. <span id="ref-15"></span>[ERC-20: Token Standard](https://eips.ethereum.org/EIPS/eip-20)
+16. <span id="ref-16"></span>[ERC-4626: Tokenized Vaults](https://eips.ethereum.org/EIPS/eip-4626)
+17. <span id="ref-17"></span>[ERC-7540: Asynchronous ERC-4626 Tokenized Vaults](https://eips.ethereum.org/EIPS/eip-7540)
+18. <span id="ref-18"></span>[Understanding Swaps on Uniswap | Uniswap Developers](https://developers.uniswap.org/docs/get-started/concepts/traders/swaps)
+19. <span id="ref-19"></span>[Token Integration Issues | Uniswap Developers](https://developers.uniswap.org/docs/protocols/v3/concepts/unsupported-tokens)
