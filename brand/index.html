@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AXOR.io’s visual style manual: original artwork, editorial colors, typography and accessible use in print and on screen.">
+  <title>Visual style manual · AXOR.io</title>
+  <link rel="icon" href="../img/axor_logo_small.png" type="image/png">
+  <link rel="stylesheet" href="axor.css">
+</head>
+<body class="ax-manual" id="top">
+  <a class="skip" href="#manual">Skip to manual</a>
+  <div class="sheet">
+    <header class="mast"><a href="../">AXOR.io home</a><span>Design reference</span></header>
+    <main id="manual" tabindex="-1">
+      <div class="cover">
+        <div><p class="label">AXOR.io &nbsp; / &nbsp; Identity standards</p><h1>Visual style manual</h1></div>
+        <p class="intro">The color belongs to the mark. White space, dark type and clear labels do the rest.</p>
+      </div>
+      <nav class="contents" aria-label="Manual contents"><a href="#marks">01 <span>Marks</span></a><a href="#color">02 <span>Color</span></a><a href="#type">03 <span>Type</span></a><a href="#application">04 <span>Application</span></a></nav>
+      <section id="marks">
+        <header class="chapter"><span class="number" aria-hidden="true">01</span><div><h2>The marks</h2><p>Keep the fine black lettering, the open center of the O and the original gradients intact.</p></div></header>
+        <div class="plates">
+          <figure><div class="plate"><img class="wordmark" src="../img/axor-wordmark.png" width="592" height="168" alt="AXOR"></div><figcaption><b>A / Primary wordmark</b><span>592 × 168 px</span></figcaption></figure>
+          <figure><div class="plate"><img class="icon" src="../img/axor_logo_small.png" width="256" height="256" alt="AXOR rainbow O symbol"></div><figcaption><b>B / Standalone O</b><span>256 × 256 px</span></figcaption></figure>
+        </div>
+        <div class="notes"><div><h3>Source artwork</h3><p>The <a href="../img/axor-wordmark.png">wordmark PNG</a> removes only the transparent margins of the <a href="../img/axor_logo.png">original logo</a>. Use the <a href="../img/axor_logo_small.png">supplied O</a> for compact identifiers where the name is already established.</p></div>
+        <div><h3>Placement standard</h3><p>Leave at least half the visible mark’s height clear on every side. On screen, allow at least 120 px of width for the wordmark and 24 px for the O; in print, 32 mm and 6.5 mm respectively. Place both on white.</p></div></div>
+        <p class="footnote">The artwork is inherited. Clear space, minimum sizes, page colors and type are working standards introduced by this manual.</p>
+      </section>
+      <section id="color">
+        <header class="chapter"><span class="number" aria-hidden="true">02</span><div><h2>Color by role</h2><p>Paper is the reading surface. Canvas separates an example from the text around it.</p></div></header>
+        <ul class="swatches" aria-label="Editorial palette">
+          <li style="--chip:var(--paper)"><b>Paper</b><code>#FFFFFF</code></li><li style="--chip:var(--canvas)"><b>Canvas</b><code>#F4F7F6</code></li><li style="--chip:var(--rule)"><b>Rule</b><code>#C9D3D3</code></li><li style="--chip:var(--ink)"><b>Ink</b><code>#18232D</code></li><li style="--chip:var(--muted)"><b>Muted</b><code>#465963</code></li><li style="--chip:var(--link)"><b>Link</b><code>#155879</code></li>
+        </ul>
+        <div class="color-note"><div class="ribbon" aria-hidden="true"></div><h3>The decorative spectrum</h3><p>Gold <code>#F0E04A</code>, crimson <code>#FA0A37</code>, green <code>#75C04E</code> and azure <code>#33A7DC</code> are samples from the artwork, not a recipe for redrawing it. Use the spectrum for a small ornament, never for text, links or status.</p></div>
+      </section>
+      <section id="type">
+        <header class="chapter"><span class="number" aria-hidden="true">03</span><div><h2>Typography</h2><p>Georgia sets the reading rhythm; the system sans-serif handles navigation, captions and instructions. Neither replaces the logo.</p></div></header>
+        <div class="typeproof"><div><p class="label">Georgia &nbsp; / &nbsp; Display</p><p class="display-sample">Protocol notes</p></div><div><p class="label">System sans &nbsp; / &nbsp; Working text</p><p>Define each term on first use. Give a figure its own caption and place the unit next to the value.</p></div></div>
+        <p class="footnote">Use one page title and descriptive section headings in order. Start body text at 1 rem with generous leading; keep paragraphs near 65 characters per line.</p>
+      </section>
+      <section id="application">
+        <header class="chapter"><span class="number" aria-hidden="true">04</span><div><h2>In practice</h2><p>Give the reader a name, a destination or a status in words. Color can accompany that information; it must not carry it.</p></div></header>
+        <div class="example"><p class="label">Reading example &nbsp; / &nbsp; On canvas</p><h3>Artwork for publication</h3><p><strong>Status: ready for layout.</strong> Use the <a href="../img/axor-wordmark.png">full-color AXOR wordmark (PNG)</a> on white.</p><p class="caption">The underlined link has 7.2:1 contrast on canvas. Tab to it to see the focus outline.</p></div>
+        <div class="notes"><div><h3>Use</h3><ul><li>Keep the mark proportional. When space is tight, move the caption below it rather than squeezing the artwork.</li><li>For an identifying wordmark, use <code>alt="AXOR"</code>. For an image-only home link, use <code>alt="AXOR.io home"</code>. If adjacent text in the same link already names it, use <code>alt=""</code>.</li></ul></div>
+        <div><h3>Don’t</h3><ul><li>Don’t trace, recolor, flatten, add shadows or set type in place of the original lettering.</li><li>Don’t use green alone to mean “ready,” or “click here” to stand for a destination. Keep links identifiable in grayscale and in print.</li></ul></div></div>
+        <div class="voice"><h3>Editorial voice</h3><p>Describe the mechanism, not the merits of an asset. Write “The example uses Asset A and Asset B,” rather than calling either asset preferred. Distinguish examples from requirements and proposals from implemented behavior.</p></div>
+      </section>
+    </main>
+    <footer><span>AXOR.io &nbsp; / &nbsp; Visual style manual</span><a href="#top">Back to top ↑</a></footer>
+  </div>
+</body>
+</html>

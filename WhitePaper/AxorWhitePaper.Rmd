@@ -3,13 +3,32 @@ title: "Axor White Paper"
 author: "Nathaniel Powell"
 date: "Originally August 29, 2016 · Revised edition, December 2026"
 lang: en
+css:
+  - ../brand/axor.css
+  - reader.css
+toc-title: Contents
 header-includes: |
-  <style>
-  body { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.6 Georgia, serif; color: #202833; }
-  h1,h2,h3,nav { font-family: system-ui, sans-serif; line-height: 1.3; }
-  h2 { margin-top: 2em; } table { border-collapse: collapse; display: block; overflow-x: auto; }
-  th,td { padding: .3em .65em; border-bottom: 1px solid #ccd3da; } a { color: #185685; }
-  </style>
+  ```{=html}
+  <link rel="icon" type="image/png" href="../img/axor_logo_small.png">
+  ```
+include-before: |
+  ```{=html}
+  <a class="reader-skip" href="#introduction-what-an-axor-is-for">Skip to paper</a>
+  <header class="reader-masthead">
+    <a href="../index.html" aria-label="Axor homepage"><img src="../img/axor-wordmark.png" width="592" height="168" alt="Axor"></a>
+    <nav aria-label="Publication navigation">
+      <a href="#introduction-what-an-axor-is-for">Read paper</a>
+      <a href="#TOC">Contents</a>
+      <a href="../brand/index.html">Brand manual</a>
+    </nav>
+  </header>
+  <main class="reader" aria-labelledby="title-block-header">
+  ```
+include-after: |
+  ```{=html}
+  </main>
+  <footer class="reader-footer"><a href="#TOC">Back to contents</a></footer>
+  ```
 ---
 
 Copyright (c) 2016–2026, Axor Foundation. All Rights Reserved.

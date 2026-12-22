@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read the Axor Smart Contract Protocol white paper. Follow how a reference price changes the balances of two matched positions without transferring ownership of the asset.">
+  <title>Axor Smart Contract Protocol — Reading room</title>
+  <link rel="icon" type="image/png" href="img/axor_logo_small.png">
+  <link rel="stylesheet" href="brand/axor.css">
+  <link rel="stylesheet" href="brand/landing.css">
+</head>
+<body class="reading-room">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead frame">
+    <img class="wordmark" src="img/axor-wordmark.png" alt="Axor" width="592" height="168">
+    <span class="imprint">Protocol reading room</span>
+  </header>
+  <main class="frame" id="main" tabindex="-1">
+    <section class="opening" aria-labelledby="title">
+      <div class="introduction">
+        <p class="label">Axor Smart Contract Protocol</p>
+        <h1 id="title">Two sides of a price change.</h1>
+        <p class="lead">An axor lets two parties track a price without owning the asset. They agree on a reference price and each deposit collateral. As the price moves, the contract transfers collateral between their matched positions.</p>
+        <a class="read-paper" href="WhitePaper/AxorWhitePaper.html">Read the white paper <span aria-hidden="true">→</span></a>
+      </div>
+      <figure class="ledger">
+        <figcaption><span class="label">Fig. 01 <span aria-hidden="true">/</span> Settlement</span><span class="figure-title">When the price rises by 10</span></figcaption>
+        <p>In the paper’s fixed-term example, Maya and Ben track one reference unit. Its price rises from 100 to 110 collateral units.</p>
+        <table aria-label="Balances in collateral units">
+          <thead><tr><th scope="col">Balance</th><th scope="col">Maya <small>Long</small></th><th scope="col">Ben <small>Short</small></th></tr></thead>
+          <tbody><tr><th scope="row">Deposit</th><td>100</td><td>100</td></tr><tr><th scope="row">Transfer</th><td>+10</td><td>−10</td></tr></tbody>
+          <tfoot><tr><th scope="row">At settlement</th><td>110</td><td>90</td></tr></tfoot>
+        </table>
+        <p class="ledger-note">Ben’s 10 units go to Maya. The contract still holds 200 units in all.</p>
+      </figure>
+    </section>
+    <section class="contents" aria-labelledby="guide">
+      <div><p class="label">Reading guide</p><h2 id="guide">Inside the paper</h2></div>
+      <ol class="passages">
+        <li><a href="WhitePaper/AxorWhitePaper.html#settlement-and-collateral-limits">What if a deposit cannot cover the move?</a></li>
+        <li><a href="WhitePaper/AxorWhitePaper.html#when-an-investment-pays-cash-as-well-as-changing-price">Who receives a cash distribution?</a></li>
+        <li><a href="WhitePaper/AxorWhitePaper.html#who-tells-the-contract-what-happened">How does the contract check an outside price?</a></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="colophon frame">
+    <a href="https://github.com/AxorFoundation">Axor Foundation</a>
+    <nav aria-label="Project resources">
+      <a href="brand/index.html">Brand manual</a>
+      <a href="https://github.com/AxorFoundation/axor/blob/master/README.md">Full project README</a>
+      <a href="https://github.com/AxorFoundation/axor/blob/master/LICENSE.md">License</a>
+      <a href="https://github.com/AxorFoundation/axor">Source repository</a>
+    </nav>
+  </footer>
+</body>
+</html>
